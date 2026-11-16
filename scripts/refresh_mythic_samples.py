@@ -16,8 +16,8 @@ DUNGEONS = [
     (12813, 'murder_row', '密谋小径'),
     (112521, 'ruby_life_pools', '红玉新生法池'),
     (61877, 'temple_of_sethraliss', '塞塔里斯神庙'),
-    (12859, 'blinding_vale', '晦暗山谷'),
-    (12923, 'voidscar_arena', '虚痕竞技场'),
+    (12859, 'blinding_vale', '夺目谷'),
+    (12923, 'voidscar_arena', '虚空之痕竞技场'),
 ]
 QUERY = '''query($id:Int!) { worldData { encounter(id:$id) {
     name fightRankings(partition:1, leaderboard:LogsOnly)
