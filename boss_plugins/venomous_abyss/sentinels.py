@@ -43,6 +43,9 @@ ENCOUNTER_IDS = {ENCOUNTER_ID, 53445}
 CN_TZ = timezone(timedelta(hours=8))
 
 STASIS_IDS = {1284588, 1284606}
+RED_WATER_DURATION_MS = 120_000
+# Replay interpolation only; retain the existing final display radii.
+RED_WATER_GROWTH_MS = 10_000
 HELICAL_ID = 1284590
 CULTIVATED_BURST_DAMAGE_ID = 1284941
 CULTIVATED_BURST_DEBUFF_ID = 1284947
@@ -1437,6 +1440,30 @@ def wipe_boss_health(fight, actor_rows, field_replay, boss_damage):
     return max(row["percentage"] for row in rows), rows
 
 
+def stasis_replay_casts(fight, events, actor_id):
+    """The stationary channel is logged as a Boss buff, not a cast pair."""
+    start, end = int(fight["startTime"]), int(fight["endTime"])
+    active, rows = {}, []
+    for event in sorted(events, key=lambda row: int(row.get("timestamp") or 0)):
+        spell, kind = ability_id(event), event_type(event)
+        if spell not in STASIS_IDS or event.get("targetID") != actor_id:
+            continue
+        timestamp = int(event["timestamp"])
+        if kind == "applybuff":
+            active.setdefault(spell, timestamp)
+        elif kind == "removebuff" and spell in active:
+            opened = active.pop(spell)
+            if timestamp > opened:
+                rows.append({"startTimeMs": max(0, opened-start), "endTimeMs": min(end, timestamp)-start,
+                             "durationMs": min(end, timestamp)-max(start, opened), "phase": "channel",
+                             "spellID": spell, "spellName": "强酸静滞", "outcome": "completed"})
+    rows.extend({"startTimeMs": max(0, opened-start), "endTimeMs": end-start,
+                 "durationMs": end-max(start, opened), "phase": "channel",
+                 "spellID": spell, "spellName": "强酸静滞", "outcome": "unconfirmed"}
+                for spell, opened in active.items() if opened < end)
+    return rows
+
+
 def build_field_replay(fight, player_catalog, actor_map, actor_rows, payload, survival, helical):
     """Keep the Sentinels' replay evidence and visual rules in this Boss module."""
     start, end = int(fight["startTime"]), int(fight["endTime"])
@@ -1449,6 +1476,11 @@ def build_field_replay(fight, player_catalog, actor_map, actor_rows, payload, su
                      TOXIC_DROPLETS_CAST_ID: "剧毒液滴", MIASMA_CAST_ID: "不稳定瘴气",
                      INJECTION_ID: "血毒注射", SHIFTING_PROTOVENOM_CAST_ID: "变幻的原型毒液"},
     )
+    for boss in tracks["bosses"]:
+        channels = stasis_replay_casts(fight, payload["buffs"], boss["actorID"])
+        if channels:
+            boss["casts"] = sorted([row for row in boss["casts"] if row["spellID"] not in STASIS_IDS]
+                                   + channels, key=lambda row: row["startTimeMs"])
     # All coordinates use WCL's one hundred units per yard. Fight 6 of
     # 92RV4cFMT1d7bW6A and the annotated lower-right soak row anchor this
     # rotation and offset against the existing arena artwork.
@@ -1587,7 +1619,8 @@ def build_field_replay(fight, player_catalog, actor_map, actor_rows, payload, su
                 p = point(player_id, int(event["timestamp"]))
                 if p:
                     water.append(item(event, playerID=player_id, position=p, radiusYards=5,
-                                      source="clinging-murk", endTimeMs=duration))
+                                      source="clinging-murk", growthDurationMs=RED_WATER_GROWTH_MS,
+                                      endTimeMs=min(duration, time(event)+RED_WATER_DURATION_MS)))
         elif spell == INJECTION_ID and kind in {"applydebuff", "applydebuffstack"}:
             injection_stacks[player_id] = int(event.get("stack") or (injection_stacks.get(player_id, 0) + 1))
         elif spell == INJECTION_ID and kind == "removedebuff":
@@ -1596,7 +1629,8 @@ def build_field_replay(fight, player_catalog, actor_map, actor_rows, payload, su
             if p and stacks:
                 water.append(item(event, playerID=player_id, position=p, radiusYards=5*stacks,
                                   source="injection",
-                                  stackCount=stacks, endTimeMs=duration))
+                                  stackCount=stacks, growthDurationMs=RED_WATER_GROWTH_MS,
+                                  endTimeMs=min(duration, time(event)+RED_WATER_DURATION_MS)))
     droplets = []
     for event in payload["damage"]:
         if ability_id(event) != TOXIC_DROPLETS_HIT_ID or event.get("targetID") not in player_catalog:
@@ -1952,7 +1986,7 @@ def build_aggregated_json(report_ids, options=None):
             "bossKey": "sentinels",
             "bossName": "陵寝哨兵",
             "analyzedReports": report_id_list,
-            "mechanicVersion": "sentinels-field-replay-v1-2026-10-26",
+            "mechanicVersion": "sentinels-water-stasis-2026-11-16",
             "features": {"interrupts": False, "dispels": False, "fieldReplay": options["fieldReplayEnabled"], "mistakes": False},
             "capabilities": {
                 "wipe": {"enabled": True, "renderer": "sentinels-pulls"},

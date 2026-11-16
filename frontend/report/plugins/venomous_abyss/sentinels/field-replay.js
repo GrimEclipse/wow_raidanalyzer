@@ -38,7 +38,7 @@
       evidence:slime.nearbyPlayers.length?`8 码内：${slime.nearbyPlayers.map(p=>`${p.player} ${p.distanceYards} 码`).join('、')}`:'8 码内未找到可靠玩家坐标',
       points:[{position:slime.position,label:'软泥刷新位置'}]}));
     const wb=workbench.mount(host,{key:'sentinels-field',title:'陵寝哨兵 场地推演',combatReplay:replay,
-      durationMs,events:marks,note:'橙圈为 5 码示意；双橙圈接触可安全解除，碰到无毒玩家会击飞两人。不稳定瘴气的 5 码预兆在读条前出现并跟随随后被点名的玩家；读条前目标由后续 debuff 回推。附着幽暗结束时放置半径 5 码的红水；血毒注射消失时每层增加 5 码半径。红水落地后立即覆盖对应区域，并限制在可站立的场地板块内，持续到战斗结束。螺旋毒素只在撞错后超过 4 层且 buff 仍存在时显示 2 码个人圈；超过 99 层显示 ∞，爆炸范围为 5 × 已记录层数码。长矛原地蓄势 4 秒后迅速射向 Boss。'},
+      durationMs,events:marks,note:'橙圈为 5 码示意；双橙圈接触可安全解除，碰到无毒玩家会击飞两人。不稳定瘴气的 5 码预兆在读条前出现并跟随随后被点名的玩家；读条前目标由后续 debuff 回推。附着幽暗结束时放置半径 5 码的红水；血毒注射消失时每层增加 5 码半径。红水落地后逐渐扩散，并限制在可站立的场地板块内，120 秒后消失；重叠区域保持同一颜色。螺旋毒素只在撞错后超过 4 层且 buff 仍存在时显示 2 码个人圈；超过 99 层显示 ∞，爆炸范围为 5 × 已记录层数码。长矛原地蓄势 4 秒后迅速射向 Boss。'},
       {video:true,handlesPlayers:true,project:p=>{const q=screen(p);return q&&{x:q.x/arena.width*100,y:q.y/arena.height*100};},
       renderMap(_selected,_filtered,t){
         const circles=(field.protovenom||[]).filter(a=>a.startTimeMs<=t&&t<a.endTimeMs).map(a=>{
@@ -55,9 +55,10 @@
           const progress=clamp((t-a.startTimeMs)/(a.endTimeMs-a.startTimeMs||1),0,1);
           return `<g data-key="miasma:${a.playerID}:${a.startTimeMs}" data-effect="${precast?'miasma-precast-warning':'miasma-telegraph'}" data-inferred="${a.timingInferred?'true':'false'}"><title>${precast?'读条前点名预兆，目标由随后光环回推':'不稳定瘴气点名'}，5 码</title><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="#ae83e9" fill-opacity="${precast?.08:.12}" stroke="#e7c7ff" stroke-width="3" ${precast?'stroke-dasharray="12 7"':''}/><circle cx="${q.x}" cy="${q.y}" r="${r*(1-progress)}" fill="none" stroke="#f4dfff" stroke-opacity=".6" stroke-width="2"/></g>`;
         }).join('');
-        const water=(field.water||[]).filter(a=>a.timeMs<=t&&t<=a.endTimeMs).map((a,i)=>{
+        const water=(field.water||[]).filter(a=>a.timeMs<=t&&t<Math.min(a.endTimeMs,a.timeMs+120000)).map((a,i)=>{
           const q=screen(a.position);if(!q)return '';
-          return `<circle data-key="pool:${i}" data-effect="${a.source}-water" cx="${q.x}" cy="${q.y}" r="${radius(a.radiusYards)}" fill="#c72038" fill-opacity=".65"/>`;
+          const growth=clamp((t-a.timeMs)/(a.growthDurationMs||10000),0,1);
+          return `<circle data-key="pool:${i}" data-effect="${a.source}-water" cx="${q.x}" cy="${q.y}" r="${radius(a.radiusYards*growth)}" fill="#c72038"/>`;
         }).join('');
         const lances=(field.droplets||[]).map((d,i)=>{
           const launchTimeMs=lanceLaunchTime(d);
