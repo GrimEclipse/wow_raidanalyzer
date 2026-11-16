@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <base href="../../../../../">
+    <base href="/">
     <title>WCL 开荒复盘</title>
     <script src="./assets/vendor/vue.global.prod.js"></script>
     <script src="./assets/vendor/tailwindcss.js"></script>
@@ -2324,7 +2324,7 @@ createApp({
             const params = [`source=${source}`, `report=${encodeURIComponent(fight.reportID || '')}`, `fight=${encodeURIComponent(fight.fightID || '')}`, 'ui=20260728-spec-icons'];
             if (phase) params.push(`phase=${encodeURIComponent(phase)}`);
             if (tag) params.push(`tag=${encodeURIComponent(tag)}`);
-            return `frontend/report/plugins/void_spire/crown_of_the_cosmos/audit.html?${params.join('&')}`;
+            return `legacy/frontend/report/plugins/void_spire/crown_of_the_cosmos/audit.html?${params.join('&')}`;
         },
         auditPhaseLinks(fight) {
             const audit = fight?.crownOfTheCosmos?.fieldAudit;

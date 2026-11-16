@@ -1,6 +1,6 @@
 window.MythicReportPlugin = {
-  id: "march_on_queldanas/midnight_falls",
+  id: "march_on_queldanas/lura",
   renderer: "generic",
-  reportPage: "frontend/report/generic.html",
+  reportPage: "legacy/frontend/report/lura.html",
   sections: ["wipe", "avoidable", "interrupts"]
 };

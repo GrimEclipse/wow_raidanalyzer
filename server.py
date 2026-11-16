@@ -1597,7 +1597,9 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
 
     def handle_static(self, path, public=False):
         for old, new in (("/frontend/tools/raid-calendar/", "/legacy/frontend/raid-calendar/"),
-                         ("/frontend/tools/spec-comparison/", "/legacy/frontend/spec-comparison/")):
+                         ("/frontend/tools/spec-comparison/", "/legacy/frontend/spec-comparison/"),
+                         ("/frontend/report/plugins/void_spire/", "/legacy/frontend/report/plugins/void_spire/"),
+                         ("/frontend/report/plugins/march_on_queldanas/", "/legacy/frontend/report/plugins/march_on_queldanas/")):
             if path.startswith(old):
                 path = new + path[len(old):]
         path = normalize_static_request_path(path)
@@ -1619,8 +1621,9 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             "/raid-guide": "/frontend/tools/raid-guide/index.html",
             "/demos": "/frontend/tools/mechanic-demos/index.html",
             "/frontend/tools/raid-guide": "/frontend/tools/raid-guide/index.html",
-            "/audit": "/frontend/report/plugins/void_spire/crown_of_the_cosmos/audit.html",
-            "/LuraJudgement.html": "/frontend/report/index.html",
+            "/audit": "/legacy/frontend/report/plugins/void_spire/crown_of_the_cosmos/audit.html",
+            "/frontend/report/generic.html": "/legacy/frontend/report/generic.html",
+            "/LuraJudgement.html": "/legacy/frontend/report/lura.html",
         }
         path = route_map.get(path, path)
         if path.startswith("/data/") and (Path(path).suffix.lower() != ".json"
