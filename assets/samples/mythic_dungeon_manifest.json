@@ -1,7 +1,127 @@
 {
   "schemaVersion": 1,
-  "selectionRule": "highest completed public key first; Skyreach uses the user-selected report",
+  "selectionRule": "S2: highest-ranked readable completed public log; S1: historical samples",
   "samples": [
+    {
+      "key": "s2_altar_of_fangs",
+      "name": "Altar of Fangs",
+      "nameZh": "毒牙祭坛",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "29:35.7",
+      "reportCode": "yWF7rmM2BTtzP41Q",
+      "fightId": 37,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_altar_of_fangs_yWF7rmM2BTtzP41Q_fight37.json"
+    },
+    {
+      "key": "s2_den_of_nalorakk",
+      "name": "Den of Nalorakk",
+      "nameZh": "纳罗拉克的洞穴",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "27:54.3",
+      "reportCode": "BV19wgKxrnZ2dFj8",
+      "fightId": 1,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 25,
+      "file": "/assets/samples/mythic_dungeon_s2_den_of_nalorakk_BV19wgKxrnZ2dFj8_fight1.json"
+    },
+    {
+      "key": "s2_kings_rest",
+      "name": "Kings' Rest",
+      "nameZh": "诸王之眠",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "31:18.3",
+      "reportCode": "1b9v7Z4FqkCwxpdX",
+      "fightId": 7,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_kings_rest_1b9v7Z4FqkCwxpdX_fight7.json"
+    },
+    {
+      "key": "s2_murder_row",
+      "name": "Murder Row",
+      "nameZh": "密谋小径",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "31:17.8",
+      "reportCode": "1AWhVvdLbpy2gPak",
+      "fightId": 59,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_murder_row_1AWhVvdLbpy2gPak_fight59.json"
+    },
+    {
+      "key": "s2_ruby_life_pools",
+      "name": "Ruby Life Pools",
+      "nameZh": "红玉新生法池",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "26:35.6",
+      "reportCode": "V9jN81AzpcKWFt6T",
+      "fightId": 20,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_ruby_life_pools_V9jN81AzpcKWFt6T_fight20.json"
+    },
+    {
+      "key": "s2_temple_of_sethraliss",
+      "name": "Temple of Sethraliss",
+      "nameZh": "塞塔里斯神庙",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "30:46.9",
+      "reportCode": "F1vmzABpngjq4rw2",
+      "fightId": 1,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_temple_of_sethraliss_F1vmzABpngjq4rw2_fight1.json"
+    },
+    {
+      "key": "s2_blinding_vale",
+      "name": "The Blinding Vale",
+      "nameZh": "晦暗山谷",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "28:22.9",
+      "reportCode": "CG3RbAdqgMvt7nP4",
+      "fightId": 1,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_blinding_vale_CG3RbAdqgMvt7nP4_fight1.json"
+    },
+    {
+      "key": "s2_voidscar_arena",
+      "name": "Voidscar Arena",
+      "nameZh": "虚痕竞技场",
+      "season": 2,
+      "keystoneLevel": 24,
+      "completed": true,
+      "duration": "29:10.1",
+      "reportCode": "B6nk2TZhgqPxDFfb",
+      "fightId": 1,
+      "selectionPolicy": "highest-ranked-readable-public",
+      "skillSelection": "needs-review",
+      "leaderboardLevel": 24,
+      "file": "/assets/samples/mythic_dungeon_s2_voidscar_arena_B6nk2TZhgqPxDFfb_fight1.json"
+    },
     {
       "key": "algethar_academy",
       "name": "Algeth'ar Academy",
@@ -12,7 +132,8 @@
       "reportCode": "TaqLH6KvWAG3XVP8",
       "fightId": 3,
       "selectionPolicy": "highest-public",
-      "file": "/assets/samples/mythic_dungeon_algethar_academy_TaqLH6KvWAG3XVP8_fight3.json"
+      "file": "/assets/samples/mythic_dungeon_algethar_academy_TaqLH6KvWAG3XVP8_fight3.json",
+      "season": 1
     },
     {
       "key": "magisters_terrace",
@@ -24,7 +145,8 @@
       "reportCode": "QTKp4CaWZydRjrwA",
       "fightId": 3,
       "selectionPolicy": "highest-public",
-      "file": "/assets/samples/mythic_dungeon_magisters_terrace_QTKp4CaWZydRjrwA_fight3.json"
+      "file": "/assets/samples/mythic_dungeon_magisters_terrace_QTKp4CaWZydRjrwA_fight3.json",
+      "season": 1
     },
     {
       "key": "maisara_caverns",
@@ -36,7 +158,8 @@
       "reportCode": "G2rmFDHLQRz1Y4Jw",
       "fightId": 2,
       "selectionPolicy": "highest-readable-public",
-      "file": "/assets/samples/mythic_dungeon_maisara_caverns_G2rmFDHLQRz1Y4Jw_fight2.json"
+      "file": "/assets/samples/mythic_dungeon_maisara_caverns_G2rmFDHLQRz1Y4Jw_fight2.json",
+      "season": 1
     },
     {
       "key": "nexus_point_xenas",
@@ -48,7 +171,8 @@
       "reportCode": "frjtBDLW2AdnHQk4",
       "fightId": 9,
       "selectionPolicy": "highest-public",
-      "file": "/assets/samples/mythic_dungeon_nexus_point_xenas_frjtBDLW2AdnHQk4_fight9.json"
+      "file": "/assets/samples/mythic_dungeon_nexus_point_xenas_frjtBDLW2AdnHQk4_fight9.json",
+      "season": 1
     },
     {
       "key": "pit_of_saron",
@@ -60,7 +184,8 @@
       "reportCode": "jm2JZ7RFqGB3VtPT",
       "fightId": 14,
       "selectionPolicy": "highest-public",
-      "file": "/assets/samples/mythic_dungeon_pit_of_saron_jm2JZ7RFqGB3VtPT_fight14.json"
+      "file": "/assets/samples/mythic_dungeon_pit_of_saron_jm2JZ7RFqGB3VtPT_fight14.json",
+      "season": 1
     },
     {
       "key": "seat_of_the_triumvirate",
@@ -72,7 +197,8 @@
       "reportCode": "n1Y4X9wbHNqaQDgp",
       "fightId": 1,
       "selectionPolicy": "highest-public",
-      "file": "/assets/samples/mythic_dungeon_seat_of_the_triumvirate_n1Y4X9wbHNqaQDgp_fight1.json"
+      "file": "/assets/samples/mythic_dungeon_seat_of_the_triumvirate_n1Y4X9wbHNqaQDgp_fight1.json",
+      "season": 1
     },
     {
       "key": "skyreach",
@@ -84,7 +210,8 @@
       "reportCode": "xpYfcXrBnkP8W1Ka",
       "fightId": 2,
       "selectionPolicy": "user-selected",
-      "file": "/assets/samples/mythic_dungeon_skyreach_xpYfcXrBnkP8W1Ka_fight2.json"
+      "file": "/assets/samples/mythic_dungeon_skyreach_xpYfcXrBnkP8W1Ka_fight2.json",
+      "season": 1
     },
     {
       "key": "windrunner_spire",
@@ -96,7 +223,10 @@
       "reportCode": "1B2NxWQCkXMVqTnt",
       "fightId": 1,
       "selectionPolicy": "highest-public",
-      "file": "/assets/samples/mythic_dungeon_windrunner_spire_1B2NxWQCkXMVqTnt_fight1.json"
+      "file": "/assets/samples/mythic_dungeon_windrunner_spire_1B2NxWQCkXMVqTnt_fight1.json",
+      "season": 1
     }
-  ]
+  ],
+  "defaultSampleKey": "s2_altar_of_fangs",
+  "updatedAt": "2026-11-16T03:01:13.617492+00:00"
 }

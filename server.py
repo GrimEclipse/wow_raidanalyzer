@@ -1,6 +1,5 @@
 import argparse
 from http.cookies import SimpleCookie
-import hmac
 import json
 import mimetypes
 import os
@@ -26,7 +25,7 @@ from analyzer_core.auth_store import AuthError, default_auth_store, validate_pas
 from analyzer_core.catalog import find_boss, to_frontend_catalog
 from analyzer_core.concurrency import MAX_JOB_THREADS, MAX_USER_JOB_THREADS, JobSlots, requests_module
 from analyzer_core.runner import analyze_report
-from analyzer_core import raid_calendar_store
+from legacy import raid_calendar_store
 from analyzer_core.wcl_context import WclCredentials, use_wcl_credentials
 from analyzer_core.wcl_paths import iter_wcl_json_files, list_wcl_data_files, write_data_manifest
 from analyzer_core.wcl_report_ids import normalize_wcl_report_ids
@@ -74,7 +73,6 @@ LOGIN_ATTEMPTS: Dict[str, List[float]] = {}
 LOGIN_ATTEMPTS_LOCK = threading.Lock()
 REGISTRATION_ATTEMPTS: Dict[str, List[float]] = {}
 REGISTRATION_ATTEMPTS_LOCK = threading.Lock()
-INVITE_CODE = environment_setting("APP_INVITE_CODE")
 JOB_RESULT_TTL_SECONDS = max(1, int(environment_setting("APP_JOB_RESULT_TTL_HOURS", "24"))) * 3600
 JOB_RESULT_MAX_BYTES = max(64, int(environment_setting("APP_JOB_RESULT_MAX_MB", "512"))) * 1024 * 1024
 SINGLE_CACHE_TTL_SECONDS = max(1, int(environment_setting("APP_SINGLE_CACHE_TTL_DAYS", "30"))) * 86400
@@ -728,7 +726,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
 
         if path == "/api/auth/config":
             return self.send_response_body(*json_bytes({
-                "registrationRequiresInvite": bool(INVITE_CODE),
+                "registrationRequiresInvite": False,
             }))
         if path == '/api/wcl/status':
             return self.send_response_body(*json_bytes(service_status(self.current_user())))
@@ -761,7 +759,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             status["canApply"] = status["canApply"] and not status["activeJobs"] and not UPDATE_IN_PROGRESS.is_set()
             status["updating"] = UPDATE_IN_PROGRESS.is_set()
             return self.send_response_body(*json_bytes(status))
-        if path in {"/raid-calendar", "/loot"} or path.startswith("/frontend/tools/raid-calendar/"):
+        if path in {"/raid-calendar", "/loot"} or path.startswith(("/legacy/frontend/raid-calendar/", "/frontend/tools/raid-calendar/")):
             if not user["canModify"]:
                 return self.json_error("仅工会管理员可访问运营页面。", HTTPStatus.FORBIDDEN)
         if path == "/admin/accounts" or path.startswith("/frontend/auth/admin"):
@@ -1121,12 +1119,6 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                     return self.json_error("注册次数过多，请一小时后再试。", HTTPStatus.TOO_MANY_REQUESTS)
                 REGISTRATION_ATTEMPTS[address] = attempts + [now]
             payload = self.read_json_body()
-            if INVITE_CODE:
-                supplied = str(payload.get("inviteCode") or payload.get("invite_code") or "").strip()
-                if not supplied:
-                    return self.json_error("请填写邀请码。", HTTPStatus.FORBIDDEN)
-                if not hmac.compare_digest(supplied, INVITE_CODE):
-                    return self.json_error("邀请码不正确。", HTTPStatus.FORBIDDEN)
             user = AUTH.create_user(
                 str(payload.get("username") or ""),
                 str(payload.get("password") or ""),
@@ -1604,6 +1596,10 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                         "/assets/vendor/wow-tooltips.js", "/assets/vendor/zone54-raid-guide-data.js"}
 
     def handle_static(self, path, public=False):
+        for old, new in (("/frontend/tools/raid-calendar/", "/legacy/frontend/raid-calendar/"),
+                         ("/frontend/tools/spec-comparison/", "/legacy/frontend/spec-comparison/")):
+            if path.startswith(old):
+                path = new + path[len(old):]
         path = normalize_static_request_path(path)
         route_map = {
             "/": "/index.html",
@@ -1612,10 +1608,12 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             "/admin/accounts": "/frontend/auth/admin.html",
             "/online": "/frontend/tools/analysis-runner/index.html",
             "/single-fight": "/frontend/tools/single-fight/index.html",
-            "/spec-compare": "/frontend/tools/spec-comparison/index.html",
+            "/legacy": "/legacy/index.html",
+            "/spec_catalog.json": "/legacy/spec_catalog.json",
+            "/spec-compare": "/legacy/frontend/spec-comparison/index.html",
             "/report": "/frontend/report/index.html",
-            "/raid-calendar": "/frontend/tools/raid-calendar/index.html",
-            "/loot": "/frontend/tools/raid-calendar/index.html",
+            "/raid-calendar": "/legacy/frontend/raid-calendar/index.html",
+            "/loot": "/legacy/frontend/raid-calendar/index.html",
             "/cooldowns": "/frontend/tools/raid-cooldowns/index.html",
             "/mythic-dungeon": "/frontend/tools/mythic-dungeon/index.html",
             "/raid-guide": "/frontend/tools/raid-guide/index.html",
@@ -1636,6 +1634,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                 and Path(path).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}
             )
             or path.startswith("/frontend/")
+            or path.startswith("/legacy/frontend/")
+            or path in {"/legacy/index.html", "/legacy/spec_catalog.json"}
             or path.startswith("/data/")
         )
         if public and not self.is_public_page(path) and path not in {"/frontend/auth/login.html", "/index.html",

@@ -20,7 +20,6 @@
       <form data-auth-form="register" hidden>
         <label>用户名<input name="username" autocomplete="username" minlength="3" maxlength="32" required></label>
         <label>密码<input name="password" type="password" autocomplete="new-password" required></label>
-        <label data-auth-invite hidden>邀请码<input name="inviteCode" autocomplete="off"></label>
         <p class="auth-dialog__hint">普通账户登录后即可使用共享 WCL 服务运行分析。</p>
         <button class="auth-dialog__submit" type="submit">创建普通账户</button>
       </form>
@@ -30,7 +29,6 @@
 
   const title = dialog.querySelector('#auth-dialog-title');
   const message = dialog.querySelector('.auth-dialog__message');
-  const invite = dialog.querySelector('[data-auth-invite]');
   let nextPath = '/';
   let loggedIn = false;
   const sessionReady = fetch('/api/auth/me', {cache:'no-store', credentials:'same-origin'})
@@ -59,13 +57,7 @@
     if (!dialog.open) dialog.showModal();
     dialog.querySelector(`[data-auth-form="${mode === 'register' ? 'register' : 'login'}"] input`)?.focus();
     document.body.classList.add('auth-dialog-open');
-    try {
-      const response = await fetch('/api/auth/config', {cache:'no-store'});
-      if (!response.ok) return;
-      const config = await response.json();
-      invite.hidden = !config.registrationRequiresInvite;
-      invite.querySelector('input').required = Boolean(config.registrationRequiresInvite);
-    } catch (_) { /* The server validates invitations on submit. */ }
+
   }
 
   dialog.querySelector('.auth-dialog__close').addEventListener('click', () => dialog.close());

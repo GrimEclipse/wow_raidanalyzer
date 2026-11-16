@@ -4,7 +4,7 @@
 
 ## 启动
 
-运行服务后在网页注册账号，并在“我的账号与 WCL”中保存当前用户的 WCL Client 凭据。命令行分析仍可使用 `.env.example` 中的环境变量配置。
+复制 `.env.example` 为 `.env` 并配置服务器的共享 WCL Client 凭据，然后启动服务。用户可以直接注册普通账号，无需邀请码；在账号页配置自己的公会。命令行分析也使用环境变量中的 WCL 配置。
 
 ```text
 start_app.bat
@@ -21,14 +21,14 @@ start_app.bat
 - `/report`：按 JSON 中的 Boss 身份选择通用报告或专用报告
 - `/online`：通过界面运行 WCL 分析
 - `/single-fight`：手动读取已配置工会的 report，按开荒日选择单场 Pull 并复用 Boss 逐场规则；相同 Fight 使用缓存
-- `/spec-compare`：单场单专精与 WCL 对标日志的 Buff、资源溢出、爆发窗口和施法序列报告；支持下载独立 HTML 留档
+- `/legacy`：暂停维护的工会运营和单专精战斗复盘；旧入口 `/raid-calendar`、`/loot` 和 `/spec-compare` 继续兼容
 - `/cooldowns`：团队技能时间轴查询与 MRT/NSRT 导出
 - `/raid-calendar`：管理员专用的开荒出勤、需求权与装备分配日历（旧 `/loot` 地址继续兼容）
 - `/audit`：奥蕾莉亚场地明细
 
-账号等级为普通账户、管理员、admin。普通账户可以运行 WCL 分析并修改自己的凭据；管理员还可以使用 Avalon 工会运营；admin 另可管理账号。所有 WCL 查询都使用发起查询的登录用户保存的凭据。
+账号等级为普通账户、管理员、admin。普通账户可以运行 WCL 分析；管理员还可以访问 legacy 中的工会运营；admin 另可管理账号。在线查询使用服务器共享的 WCL 凭据。
 
-首页提供独立的 **Mythic TOOLS / 大秘境工具** 分区，入口为 `/mythic-dungeon`。可输入 Report 和 Fight 直接分析大秘境，也能查看第一赛季八本历史日志、第二赛季四份正式服样本或导入本地 JSON。已配置副本采用规则表；其余副本暂展示公开完成日志的实际施法候选，仍待筛选 Boss / 小怪关键技能。来源、维护清单与生成方式见 [S2 样本说明](docs/mythic-dungeon-s2-samples.md)。
+首页提供独立的 **Mythic TOOLS / 大秘境工具** 分区，入口为 `/mythic-dungeon`。可输入 Report 和 Fight 直接分析大秘境，也能查看第一赛季八本历史日志、第二赛季八份正式服样本或导入本地 JSON。已配置副本采用规则表；其余副本暂展示公开完成日志的实际施法候选，仍待筛选 Boss / 小怪关键技能。来源、维护清单与生成方式见 [样本说明](docs/mythic-dungeon-samples.md)。
 
 `/online` 整场分析根据当前 Boss 插件显示逐项配置，选择应用于日志中的全部 Pull；分析项目默认全选，场地推演可单独关闭。高级单场选择也复用相同配置，首页一键分析保持完整分析。关闭项目会跳过对应计算及独占的 WCL 取证，其他已选项目仍保留必要的共享证据，报告明确标记未分析项目。
 
@@ -44,12 +44,17 @@ py analyze.py --version 12.0 --raid void_spire --boss crown_of_the_cosmos --repo
 
 生成数据统一写入 `data/`。
 
+首页与在线分析保留 12.1 / 12.2 版本选择；12.2 目前是待接入的空目录，已有 12.1 分析继续可用。
+
 ## 目录
 
 - `analyzer_core/`：共享契约、调度、数据路径、单场分析和团队技能
 - `boss_plugins/`：后端 Boss 插件
 - `frontend/report/`：报告入口、通用报告和 Boss 前端插件
-- `frontend/tools/`：团本手册、团队时间轴、在线执行器与团队运营工具
+- `frontend/tools/`：团本手册、团队时间轴与在线执行器
+- `legacy/`：暂停维护的工会运营和单专精复盘
+- `assets/vendor/`：页面使用的第三方依赖及共用前端数据，仍为运行资源
+- `tools/`：宇宙之冕报告仍使用的辅助与 Excel 导出代码；本地探针与测试不发布
 - `config/player_abilities.json`：按职业/专精维护的 WCL 已验证爆发、减伤、功能、打断与控制技能公共目录
 - `data/raid_calendar.db`：团本日历、出勤和拾取分配的本地持久化数据（不纳入 Git）
 

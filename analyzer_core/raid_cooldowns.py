@@ -30,12 +30,10 @@ from boss_plugins.void_spire.crown_of_the_cosmos import (
 
 ROOT = Path(__file__).resolve().parents[1]
 ZONE54_DISCOVERY_PATHS = (
-    ROOT / "skills" / "venomous-abyss-raid-development" / "references" / "source-data" / "spell-discovery.json",
-    ROOT / "docs" / "zone54_spell_discovery.json",
+    ROOT / "assets/raids/venomous_abyss/data/spell-discovery.json",
 )
-ZONE54_TIMELINES_PATH = (
-    ROOT / "skills" / "venomous-abyss-raid-development" / "references" / "source-data" / "boss-timelines.json"
-)
+ZONE54_TIMELINES_PATH = ROOT / "assets/raids/venomous_abyss/data/boss-timelines.json"
+
 
 RAIDS = {
     "dream_rift": {

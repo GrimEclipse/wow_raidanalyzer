@@ -7,12 +7,7 @@ tools/tmp/
 /tests/
 /spec_plugins/
 /skills/*
-!/skills/venomous-abyss-raid-development/
-!/skills/venomous-abyss-raid-development/**
 /tools/*
-!/tools/__init__.py
-!/tools/crown_pam_probe.py
-!/tools/crown_single_fight_audit.py
 
 .env
 .env.*
@@ -57,3 +52,34 @@ tools/tmp/
 
 # Local runtime venv.
 .venv/
+
+# Open-source preparation: local notes, diagnostics, test suites and deployment state.
+/AGENTS.md
+/skills/
+/tests/
+/tools/
+!/tools/
+/tools/*
+!/tools/__init__.py
+!/tools/crown_pam_probe.py
+!/tools/crown_single_fight_audit.py
+!/tools/export_verdict_excel.py
+/cache/
+/logs/
+/deploy/
+/config.json
+/.open-source-backup/
+/zone54_spell_discovery.md
+/scripts/test*
+/docs/mythic-dungeon-revival.md
+/docs/mythic-dungeon-s2-samples.md
+/docs/sszorak-cyst-wind-analysis.md
+/docs/twinfangs-mythic-analysis.md
+/docs/v1.5-guild-analysis.md
+/docs/vashnik-nymrissa-mechanic-evidence.md
+/legacy/spec_plugins/**/__pycache__/
+# Earlier local S2 exports superseded by the published sample manifest.
+/assets/samples/mythic_dungeon_s2_altar_of_fangs_9n2r3JATCDZGkaVN_fight13.json
+/assets/samples/mythic_dungeon_s2_den_of_nalorakk_LDYGZnMPTBxH3RQg_fight12.json
+/assets/samples/mythic_dungeon_s2_kings_rest_CxnMkbgrFfLN9HhP_fight3.json
+/assets/samples/mythic_dungeon_s2_murder_row_1WxFnZYQj9qRNGP4_fight37.json

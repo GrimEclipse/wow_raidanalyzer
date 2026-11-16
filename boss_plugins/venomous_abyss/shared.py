@@ -43,7 +43,7 @@ ENVIRONMENTAL_DAMAGE_NAMES = {
     7: "熔岩",
     8: "淤泥",
 }
-GUIDE_SOURCE = Path(__file__).resolve().parents[2] / "skills/venomous-abyss-raid-development/references/source-data/raid-guide-source.json"
+GUIDE_SOURCE = Path(__file__).resolve().with_name("spell_names.json")
 EXTRA_SPELL_NAMES = {
     1: "近战攻击",
     1288554: "潜藏的教徒",

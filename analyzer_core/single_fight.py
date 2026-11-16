@@ -399,8 +399,7 @@ def _cache_key(report_code: str, fight_id: int, entry: BossEntry, options: dict)
         implementation_paths.extend([
             ROOT / "boss_plugins" / "venomous_abyss" / "shared.py",
             ROOT / "boss_plugins" / "venomous_abyss" / "runtime.py",
-            ROOT / "skills" / "venomous-abyss-raid-development"
-            / "references" / "source-data" / "raid-guide-source.json",
+            ROOT / "boss_plugins" / "venomous_abyss" / "spell_names.json",
         ])
     if entry.boss_key == "crown_of_the_cosmos":
         implementation_paths.extend([
