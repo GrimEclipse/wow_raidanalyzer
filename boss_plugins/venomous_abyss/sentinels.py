@@ -43,6 +43,7 @@ ENCOUNTER_IDS = {ENCOUNTER_ID, 53445}
 CN_TZ = timezone(timedelta(hours=8))
 
 STASIS_IDS = {1284588, 1284606}
+STASIS_CHANNEL_MS = 28_000
 RED_WATER_DURATION_MS = 120_000
 # Replay interpolation only; retain the existing final display radii.
 RED_WATER_GROWTH_MS = 10_000
@@ -1444,6 +1445,15 @@ def stasis_replay_casts(fight, events, actor_id):
     """The stationary channel is logged as a Boss buff, not a cast pair."""
     start, end = int(fight["startTime"]), int(fight["endTime"])
     active, rows = {}, []
+    def channel(spell, opened, removed=None):
+        expected = opened + STASIS_CHANNEL_MS
+        finish = min(end, expected, removed if removed is not None else expected)
+        outcome = ("completed" if finish >= expected else
+                   "interrupted" if removed is not None and removed <= end else "unconfirmed")
+        return {"startTimeMs": opened-start, "endTimeMs": finish-start,
+                "expectedEndTimeMs": expected-start, "durationMs": STASIS_CHANNEL_MS,
+                "phase": "channel", "spellID": spell, "spellName": "强酸静滞",
+                "outcome": outcome}
     for event in sorted(events, key=lambda row: int(row.get("timestamp") or 0)):
         spell, kind = ability_id(event), event_type(event)
         if spell not in STASIS_IDS or event.get("targetID") != actor_id:
@@ -1454,12 +1464,8 @@ def stasis_replay_casts(fight, events, actor_id):
         elif kind == "removebuff" and spell in active:
             opened = active.pop(spell)
             if timestamp > opened:
-                rows.append({"startTimeMs": max(0, opened-start), "endTimeMs": min(end, timestamp)-start,
-                             "durationMs": min(end, timestamp)-max(start, opened), "phase": "channel",
-                             "spellID": spell, "spellName": "强酸静滞", "outcome": "completed"})
-    rows.extend({"startTimeMs": max(0, opened-start), "endTimeMs": end-start,
-                 "durationMs": end-max(start, opened), "phase": "channel",
-                 "spellID": spell, "spellName": "强酸静滞", "outcome": "unconfirmed"}
+                rows.append(channel(spell, opened, timestamp))
+    rows.extend(channel(spell, opened)
                 for spell, opened in active.items() if opened < end)
     return rows
 
@@ -1986,7 +1992,7 @@ def build_aggregated_json(report_ids, options=None):
             "bossKey": "sentinels",
             "bossName": "陵寝哨兵",
             "analyzedReports": report_id_list,
-            "mechanicVersion": "sentinels-water-stasis-2026-11-16",
+            "mechanicVersion": "sentinels-water-stasis-28s-2026-11-16",
             "features": {"interrupts": False, "dispels": False, "fieldReplay": options["fieldReplayEnabled"], "mistakes": False},
             "capabilities": {
                 "wipe": {"enabled": True, "renderer": "sentinels-pulls"},
