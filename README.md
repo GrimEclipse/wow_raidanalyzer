@@ -6,6 +6,19 @@
 
 复制 `.env.example` 为 `.env` 并配置服务器的共享 WCL Client 凭据，然后启动服务。用户可以直接注册普通账号，无需邀请码；在账号页配置自己的公会。命令行分析也使用环境变量中的 WCL 配置。
 
+首次克隆部署时，在项目目录中安装依赖并初始化第一个 admin：
+
+```shell
+python -m pip install -r requirements.txt
+python -m analyzer_core.bootstrap_admin
+```
+
+按终端提示自行设置管理员用户名、密码，并重复输入密码确认。用户名不必叫 `admin`；密码输入不回显，不提供默认密码，也不通过命令行参数传递密码。Windows 使用 Python Launcher 时可运行 `py -3.9 -m analyzer_core.bootstrap_admin`。
+
+该命令只在账号库中不存在任何 admin 时生效，包括已停用的 admin；重复执行不会覆盖账号或重置密码。网页注册始终创建普通账户。默认账号库为本地 `auth/auth.db`；若部署时设置了 `APP_AUTH_DIR` 环境变量，初始化命令与服务进程应使用相同的环境配置。账号数据库不纳入 Git。
+
+初始化完成后启动服务：
+
 ```text
 start_app.bat
 ```

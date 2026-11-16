@@ -261,6 +261,34 @@ class AuthStore:
             row = connection.execute("SELECT * FROM users WHERE id = ?", (int(user_id),)).fetchone()
         return self._public_user(row) if row else None
 
+    def has_admin_account(self) -> bool:
+        """Disabled administrators also count: bootstrap is not password recovery."""
+        with self._connect() as connection:
+            return connection.execute("SELECT 1 FROM users WHERE is_admin = 1 LIMIT 1").fetchone() is not None
+
+    def initialize_first_admin(self, username: str, password: str) -> dict:
+        username = normalize_username(username)
+        encoded = hash_password(password)
+        now = int(time.time())
+        try:
+            with self._connect() as connection:
+                # Serialize the check and insert across processes, including a
+                # second bootstrap command started at the same time.
+                connection.execute("BEGIN IMMEDIATE")
+                if connection.execute("SELECT 1 FROM users WHERE is_admin = 1 LIMIT 1").fetchone():
+                    raise AuthError("已存在 admin 账号，不能重复初始化。请使用账号管理或密码重置流程。")
+                cursor = connection.execute(
+                    """INSERT INTO users
+                       (username, password_hash, is_admin, can_modify, must_change_password, created_at, updated_at)
+                       VALUES (?, ?, 1, 1, 0, ?, ?)""",
+                    (username, encoded, now, now),
+                )
+                user_id = int(cursor.lastrowid)
+                connection.commit()
+        except sqlite3.IntegrityError as error:
+            raise AuthError("该用户名已经存在，请为首个 admin 选择另一个用户名。") from error
+        return self.get_user(user_id)
+
     def list_users(self) -> list[dict]:
         with self._connect() as connection:
             rows = connection.execute("SELECT * FROM users ORDER BY id").fetchall()
