@@ -81,7 +81,7 @@ def resolve_export_dir(preferred: str | Path | None = None) -> Path:
     if preferred:
         candidates.append(Path(preferred))
     candidates.append(Path.home() / "Desktop")
-    candidates.append(Path(__file__).resolve().parents[1] / "data" / "exports")
+    candidates.append(Path(__file__).resolve().parents[2] / "data" / "exports")
     for path in candidates:
         try:
             path.mkdir(parents=True, exist_ok=True)

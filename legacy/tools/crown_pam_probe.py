@@ -10,7 +10,7 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
 REPORT_ID = "PAMtmJz8rNywYVQT"
@@ -54,7 +54,7 @@ P1_MIN_TRANSITION_START_MS = 123_559
 
 
 def load_env_file():
-    search_dirs = [Path.cwd(), Path(__file__).resolve().parents[1]]
+    search_dirs = [Path.cwd(), Path(__file__).resolve().parents[2]]
     search_dirs.extend(Path(__file__).resolve().parents)
     seen = set()
     for directory in search_dirs:

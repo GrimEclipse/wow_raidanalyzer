@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 try:
-    from tools.crown_pam_probe import (
+    from legacy.tools.crown_pam_probe import (
         PHANTOM_GAME_ID,
         REPORT_ID,
         SPELL,

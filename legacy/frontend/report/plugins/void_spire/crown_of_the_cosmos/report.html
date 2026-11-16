@@ -916,7 +916,7 @@
 </div>
 
 <script src="./legacy/assets/vendor/wcl_hardcore_api.js"></script>
-<script src="./frontend/core/report-data-loader.js"></script>
+<script src="./legacy/frontend/core/report-data-loader.js"></script>
 <script src="./legacy/assets/vendor/analysis-capabilities.js"></script>
 <script>
 const { createApp } = Vue;
@@ -1292,7 +1292,7 @@ createApp({
             dispelAnalysis: { enabled: false, logic: '', summary: [], fights: [] },
             glaiveBoard: [],
             errorMsg: '',
-            jsonSource: '',
+            jsonSource: '/legacy/assets/reports/crown_PAMtmJz8rNywYVQT_fight30.json',
             dataRevision: '',
             dataFiles: [],
             dataFilesRefreshTimer: null,
@@ -1736,6 +1736,8 @@ createApp({
                 if (index >= 0) files[index] = { ...files[index], ...row, path };
                 else files.push({ ...row, path });
             };
+            pushUnique({path: '/legacy/assets/reports/crown_PAMtmJz8rNywYVQT_fight30.json',
+                name: '奥蕾莉亚 Fight 30', label: '奥蕾莉亚史诗击杀示例，07:35', mtime: 0});
             try {
                 if (window.location.protocol !== 'file:') {
                     const response = await fetch('./api/data-files', { cache: 'no-store' });
@@ -2315,7 +2317,7 @@ createApp({
             return `https://cn.warcraftlogs.com/reports/${fight.reportID}#fight=${fight.fightID}&view=replay&position=${Math.max(0, Math.floor(positionMs))}`;
         },
         fightAuditLink(fight, phase = null, tag = null) {
-            let sourcePath = this.jsonSource || './data/wcl_hardcore_api.json';
+            let sourcePath = this.jsonSource || '/legacy/assets/reports/crown_PAMtmJz8rNywYVQT_fight30.json';
             if (/^(?:\.\/)?data\/.+\.json(?:$|\?)/.test(sourcePath)) {
                 const separator = sourcePath.includes('?') ? '&' : '?';
                 sourcePath = `${sourcePath}${separator}v=${encodeURIComponent(this.dataRevision || 'current')}`;
@@ -2501,7 +2503,7 @@ ${excelMechanics.map(key => `<td>${numCell(p.breakdown?.[key])}</td>`).join('')}
                     const html = `<html><head><meta charset="utf-8"></head><body><table border="1">
 <tr>${excelHeaders.map(h => `<th>${h}</th>`).join('')}</tr>
 ${rows}
-</table><script src="/frontend/core/home-button.js?v=1"></script><script src="frontend/core/azeroth-shell.js?v=20261013-shared"></script></body></html>`;
+</table></body></html>`;
                     this.downloadFile(`智力表_宇宙之冕_${date}.xls`, html, 'application/vnd.ms-excel;charset=utf-8');
                     this.verdictSavedDate = `${date} 已导出（本地兜底 HTML；xlsx 失败：${browserError?.message || browserError} / API：${apiError?.message || apiError}）`;
                 }

@@ -58,16 +58,12 @@ tools/tmp/
 /skills/
 /tests/
 /tools/
-!/tools/
 /tools/*
-!/tools/__init__.py
-!/tools/crown_pam_probe.py
-!/tools/crown_single_fight_audit.py
-!/tools/export_verdict_excel.py
 /cache/
 /logs/
 /deploy/
 /config.json
+/legacy/data/
 /.open-source-backup/
 /zone54_spell_discovery.md
 /scripts/test*

@@ -54,7 +54,7 @@ py analyze.py --version 12.0 --raid void_spire --boss crown_of_the_cosmos --repo
 - `frontend/tools/`：团本手册、团队时间轴与在线执行器
 - `legacy/`：暂停维护的工会运营和单专精复盘
 - `assets/vendor/`：当前页面、回放及视频导出使用的依赖与共用数据；仅供 12.0 页面使用的文件在 `legacy/assets/vendor/`
-- `tools/`：宇宙之冕报告仍使用的辅助与 Excel 导出代码；本地探针与测试不发布
+- `legacy/tools/`：旧奥蕾莉亚快照、取证辅助与 Excel 导出代码及模板；根目录 `tools/` 仅保留本地开发脚本，不发布
 - `config/player_abilities.json`：按职业/专精维护的 WCL 已验证爆发、减伤、功能、打断与控制技能公共目录
 - `data/raid_calendar.db`：团本日历、出勤和拾取分配的本地持久化数据（不纳入 Git）
 
@@ -62,3 +62,5 @@ py analyze.py --version 12.0 --raid void_spire --boss crown_of_the_cosmos --repo
 `frontend/report/plugins/<raidKey>/<bossKey>/plugin.js`。只有通用报告无法表达时，才增加该 Boss 的专用 `report.html`。
 
 产品仅由 `server.py` 提供在线服务，不再维护离线宿主或离线打包链路。
+
+首页和登录页的更新公告统一读取 `frontend/content/release-notes.html`。编辑这一份文件即可同步两处展示；`CHANGELOG.md` 作为独立的仓库完整变更记录保留。

@@ -295,8 +295,11 @@
 
     if (window.location.protocol === 'file:') return chooseLocalJson(source);
 
-    const key = normalizeSource(source);
-    if (!key || key === 'wcl_hardcore_api.json' || key === 'latest') {
+    let key = normalizeSource(source);
+    if (['wcl_hardcore_api.json', 'data/wcl_hardcore_api.json', '/data/wcl_hardcore_api.json'].includes(key)) {
+      key = '/legacy/data/wcl_hardcore_api.json';
+    }
+    if (!key || key === 'latest') {
       try {
         const latest = await fetch('/api/data/latest', { cache: 'no-store' });
         if (latest.ok) return latest.json();

@@ -353,10 +353,10 @@
   </main>
 
   <script src="./legacy/assets/vendor/wcl_hardcore_api.js"></script>
-  <script src="./frontend/core/report-data-loader.js"></script>
+  <script src="./legacy/frontend/core/report-data-loader.js"></script>
   <script>
     const ROUTE = new URLSearchParams(window.location.search);
-    const DATA_URL = ROUTE.get('source') || 'data/wcl_hardcore_api.json';
+    const DATA_URL = ROUTE.get('source') || '/legacy/assets/reports/crown_PAMtmJz8rNywYVQT_fight30.json';
     const ROUTE_PHASE = ROUTE.get('phase');
     const ROUTE_TAG = ROUTE.get('tag');
     const ICON_SIZE = 32;

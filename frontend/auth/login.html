@@ -42,13 +42,14 @@
     .notice-head{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 28px 16px;border-bottom:1px solid var(--line);background:#221b14}
     .notice-head small{display:block;margin-bottom:6px;color:var(--gold);font:700 12px var(--f-title);letter-spacing:.2em}.notice-head h2{margin:0;font:700 22px var(--f-title);color:var(--gold-hi)}.notice-version{color:var(--muted);font-size:12px}
     .notice-close{flex:none;width:36px;height:36px;border:1px solid var(--brass);border-radius:50%;background:#2a1510;color:var(--gold);cursor:pointer;font-size:20px}.notice-close:hover{background:#6e0f08;color:#ffd66b}
-    .notice-content{padding:20px 28px 28px;color:#c9bca5;font-size:14px;line-height:1.85}.notice-content>ol{display:grid;gap:20px;margin:0;padding-left:22px}.notice-content li::marker{color:var(--gold);font-weight:700}.notice-content p{margin:0 0 10px}.notice-content p:last-child{margin-bottom:0}.notice-content strong{color:#e6cc80}.notice-content ul{display:grid;gap:6px;margin:10px 0 0;padding-left:20px}.notice-content a{color:var(--gold)}
+    .notice-content{padding:20px 28px 28px;color:#c9bca5;font-size:14px;line-height:1.85}.notice-content .release-notes-list{display:grid;gap:20px;margin:0;padding-left:22px}.notice-content li::marker{color:var(--gold);font-weight:700}.notice-content p{margin:0 0 10px}.notice-content p:last-child{margin-bottom:0}.notice-content strong{color:#e6cc80}.notice-content ul{display:grid;gap:6px;margin:10px 0 0;padding-left:20px}.notice-content a{color:var(--gold)}
     .notice-action{width:100%;height:48px;margin-top:24px;border:1px solid #c79a3e;border-radius:3px;background:linear-gradient(180deg,#9c1c10,#5a0b05);color:#ffd66b;cursor:pointer;font:700 16px var(--f-title);letter-spacing:.1em}
     @keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes spin{to{transform:rotate(360deg)}}
     @media(max-width:800px){body{background-position:40% 0;background-size:auto 55vh;background-attachment:scroll}.shell{grid-template-columns:1fr;gap:24px;padding:28px 18px}.brand{margin:6vh 0 0;padding:0;align-self:start;text-align:center}.brand img{width:60px;height:60px;margin:0 auto 10px}.brand-meta{margin-top:14px}.shell{padding-bottom:40px}.brand-meta{justify-content:center}.card{width:min(460px,100%);justify-self:center}.notice-layer{padding:10px}.notice-head{padding:18px}.notice-content{padding:16px 18px 22px}}
     @media(max-width:500px){.card{padding:22px 18px}.card-head{margin-bottom:14px}h1{font-size:32px}}
     @media(prefers-reduced-motion:reduce){.shell,.loader,.primary,.tabs button,.field input,.transition-layer{animation:none;transition:none}body.is-leaving .shell{filter:none}}
   </style>
+<script src="/frontend/core/release-notes.js" defer></script>
 </head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -88,74 +89,7 @@
       <button id="closeReleaseNotice" class="notice-close" type="button" aria-label="关闭更新公告">×</button>
     </header>
     <div class="notice-content">
-      <ol>
-        <li><p><strong>v2.0.2  增辉伤害口径修正</strong></p><ul><li>被缚之怒与 P3 蛋目标只计实际命中伤害；增辉模拟贡献以括号展示，不参与团队总伤害。</li><li>旧报告重新分析后应用新口径。</li></ul></li><li><p><strong>v2.0.1  乌拉特克机制判定修正</strong></p><ul><li>修正蛇母之怒接圈、左右场毒牙、毒蛇之咬逐圈归属及阶段中波豁免。</li><li>固定搬蛋任务限 P1；补充撞蛋双方、P1 主目标施法和复生头像修复。</li></ul></li><li><p><strong>v2.0.0  全新回放与分析体验</strong></p><ul><li>更新页面样式与共用播放器，首领回放支持网页内录制和视频导出。</li><li>强化烈毒之渊后段首领回放与问题分析，支持快速分析公会最新一场战斗或整晚日志。</li><li>为后续 12.2 世界之核提供扩展基础。</li><li>修复乌拉特克 P2 厄鳞之卵读条、固定圈心接线、固定技能落点与 P1 音乐，并补齐斯索拉克片段录制入口。</li></ul></li>
-        <li><p><strong>v1.6.0  乌拉特克回放修正</strong></p><ul><li>保留易爆清除和漏线波形，仅移除 Boss 自身腐蚀浪潮的场地推波演示。</li><li>恢复毒牙接线的紫色虚线；中波受击和接线记录继续在报告中提供。</li></ul></li>
-        <li>
-          <p><strong>v1.3.2  M5 斯索拉克与乌拉特克复盘更新</strong></p>
-          <ul>
-            <li>M5 斯索拉克补齐史诗毒蛇之怒、四向侧风，以及风暴施加/刷新和主动驱散归属。</li>
-            <li>乌拉特克新增固定左右场拉线批次、毒蛇之咬实际分摊、P1/P3 吃波死亡与盘绕猎物死亡统计。</li>
-            <li>P3 蛋会排除固定尖啸者；额外孵化时返回漏蛋的玩家转火伤害。拉线每场只归责首个违规者。</li>
-          </ul>
-        </li>
-        <li>
-          <p><strong>v1.3.1  陵寝哨兵史诗复盘与输入优化</strong></p>
-          <ul>
-            <li>陵寝哨兵史诗难度新增变幻的原型毒液碰撞与队友击飞归因。</li>
-            <li>史诗放水改按横排直线检查，并修复“团队内第一个撞错”的玩家汇总。</li>
-            <li>乌拉特克英雄难度攫取毒牙允许三层拉断，报告输入支持完整 WCL 链接。</li>
-          </ul>
-        </li>
-        <li>
-          <p><strong>v1.3.0  快速分析与本地报告工作流更新</strong></p>
-          <ul>
-            <li>首页新增“一键分析最新一场 Boss”，自动使用账号默认公会定位最新 Report 的最后一场战斗。</li>
-            <li>公会信息改为账号级配置，支持多个公会、默认公会和下拉选择。</li>
-            <li>本地 JSON 成为正式报告入口，文件留在浏览器本地数据库；服务器结果与单场缓存加入容量和过期清理。</li>
-            <li>首页与账号设置换上新视觉，并保留低动态模式。</li>
-            <li>首页趣味台词每次进入时随机抽取一次，实验入口仅管理员可见，高级单场选择移到快速开始区域。</li>
-            <li>尼姆瑞莎·唤潮者已接入基础战斗复盘，不再因缺少分析插件中止最新战斗流程。</li>
-            <li>账号页加入 WCL V2 Client 完整图文指引；乌拉特克蛇母之怒 A 团会显示当轮承接目标。</li>
-          </ul>
-        </li>
-        <li>
-          <p><strong>v1.2.0  烈毒之渊团本分析更新</strong></p>
-          <ul>
-            <li>为所有boss统一增加死亡原因、致死技能与战复时间线；整场概览按普通、英雄和史诗难度分组。</li>
-            <li>为烈毒之渊所有的boss都调整并支持了单场统计/整场战斗关键机制数据分析</li>
-            <li>目前史诗难度仅支持盘魂者和迷失的冒险者。更多的史诗难度boss正在随着开荒进度添加中。</li>
-            <li>大秘境的相关功能将会在团队副本稳定后进行更新，目前国家队也没确定，暂时搁置一下。</li>
-            <p>单专精战斗复盘需要庞大的数据和要求支持。这个功能是化肥最先想让我帮忙分析奶骑使用的。如果这个功能有持续更新的想法需要各专精大佬的支持。</p>
-          </ul>
-        </li>
-        <li>
-          <p><strong>v1.1.0  正式服资料与陵寝哨兵分析更新</strong></p>
-          <ul>
-            <li>新增所有 Boss 共用的整场 Pull 概览：按阶段归类灭团、显示进度与时间，并从 Pull 方块进入对应 Boss 的单场分析。</li>
-            <li>新增陵寝哨兵专项复盘：螺旋毒素碰撞链、酸液/鲜血印记、分摊参与、附着幽暗离散、活体毒液与剧毒水滴分析。</li>
-            <li>螺旋毒素支持同帧多条安全移除的两两归组；安全碰撞同样保留时间戳、玩家 ID 与证据来源，只有真正缺失搭档时才使用坐标补配。</li>
-            <li>团本资料切换到正式服 WCL Zone 53 与正式 encounter ID，并更新团本手册、普通难度证据、团队排轴和通天峰分析样例。</li>
-            <li>服务端支持可配置监听地址与端口；本地代理证书提示只在确认是回环代理时收敛，远程 TLS 风险仍保留警告。</li>
-          </ul>
-        </li>
-        <li>
-          <p>爬爬想把这个系统作为一个能便利于 Avalon 公会使用的快捷查询工具，包括 Boss 的技能介绍、开荒日志检查、大米极限层抄轴、团本根据同治疗组来快速产生战术板、单场断案，以及用于课代表记录每次开荒的拾取记录等功能。</p>
-          <p>人总会有失误，把自己曾经犯过的错误留下“案底”实在压力太大，所以我单方面取消掉了智商记录本的功能，同时这个功能也不利于迁移……我只会判断出每天日志中导致灭团的原因是什么，来快速帮助团长等定位这些问题。说白了也只是自己的一己私愿，不过初心绝对只是单纯地为了快速辅助团队通过副本和高难度 Boss，而不是为了“开庭”队友们。当然如果之后智商团能够复用到，我会单独外接一个定制化需求的版本，也算是自己给自己练手。</p>
-        </li>
-        <li>
-          <p>目前系统已经维护的内容基本都可以使用，并且基本都外接了 Wowhead、lorrgs.io 等工具的附件。只要你能访问到这个网站，你基本都可以无痛访问到 Wowhead 上的相关资源。</p>
-          <p>有相关需求的可以直接反馈给我，或者<a href="https://github.com/GrimEclipse/wow_raidanalyzer/issues/new" target="_blank" rel="noreferrer">提交 GitHub Issue</a>。我会在能力范围之内快速处理这些需求。</p>
-        </li>
-        <li>
-          <p>计划之内的需求包括：</p>
-          <ul>
-            <li>更新大秘境极限层抄轴工具的相关逻辑，使其也能满足不同专精的队伍构成。</li>
-            <li>完成大秘境流程复盘的功能。这个需要更多的时间精力来完成。</li>
-            <li>单专精和wcl前列的玩家的对比，类似wowanalyzer中的内容。</li>
-          </ul>
-        </li>
-      </ol>
+      <div data-release-notes>正在加载更新公告…</div>
       <button id="enterSystem" class="notice-action" type="button">我知道了，进入系统</button>
     </div>
   </section>

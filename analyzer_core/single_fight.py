@@ -403,8 +403,8 @@ def _cache_key(report_code: str, fight_id: int, entry: BossEntry, options: dict)
         ])
     if entry.boss_key == "crown_of_the_cosmos":
         implementation_paths.extend([
-            ROOT / "tools" / "crown_single_fight_audit.py",
-            ROOT / "tools" / "crown_pam_probe.py",
+            ROOT / "legacy" / "tools" / "crown_single_fight_audit.py",
+            ROOT / "legacy" / "tools" / "crown_pam_probe.py",
         ])
     implementation_hash = hashlib.sha256()
     for path in implementation_paths:

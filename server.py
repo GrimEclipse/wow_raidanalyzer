@@ -27,7 +27,7 @@ from analyzer_core.concurrency import MAX_JOB_THREADS, MAX_USER_JOB_THREADS, Job
 from analyzer_core.runner import analyze_report
 from legacy import raid_calendar_store
 from analyzer_core.wcl_context import WclCredentials, use_wcl_credentials
-from analyzer_core.wcl_paths import iter_wcl_json_files, list_wcl_data_files, write_data_manifest
+from analyzer_core.wcl_paths import LEGACY_WCL_JSON, iter_wcl_json_files, list_wcl_data_files, write_data_manifest
 from analyzer_core.wcl_report_ids import normalize_wcl_report_ids
 from analyzer_core.wcl_service import SharedWclService, AdmissionError
 from analyzer_core.analysis_admission import AnalysisUsage
@@ -872,6 +872,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             if not user["canModify"]:
                 return self.json_error("仅工会管理员可查看服务器报告。", HTTPStatus.FORBIDDEN)
             path_obj = DATA_DIR / data_file.group(1)
+            if data_file.group(1) == "wcl_hardcore_api.json":
+                path_obj = LEGACY_WCL_JSON
             if not path_obj.is_file():
                 path_obj = ROOT / data_file.group(1)
             if not path_obj.is_file():
@@ -1412,7 +1414,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
         try:
             from urllib.parse import quote
 
-            from tools.export_verdict_excel import export_verdict_excel, resolve_export_dir
+            from legacy.tools.export_verdict_excel import export_verdict_excel, resolve_export_dir
 
             payload = self.read_json_body()
             out_dir = resolve_export_dir(Path.home() / "Desktop")
@@ -1537,6 +1539,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
     @staticmethod
     def is_public_page(path):
         demo_assets = {
+            "/frontend/core/release-notes.js", "/frontend/content/release-notes.html",
             "/boss_catalog.json", "/demos", "/frontend/tools/mechanic-demos/index.html",
             "/assets/demos/manifest.json", "/assets/demos/sentinels.json", "/assets/demos/twinfangs.json", "/assets/demos/coiledaltar.json",
             "/assets/demos/coiledaltar_progression.json",
@@ -1604,6 +1607,9 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                 path = new + path[len(old):]
         path = normalize_static_request_path(path)
         route_map = {
+            "/data/wcl_hardcore_api.json": "/legacy/data/wcl_hardcore_api.json",
+            "/wcl_hardcore_api.json": "/legacy/data/wcl_hardcore_api.json",
+            "/frontend/core/report-data-loader.js": "/legacy/frontend/core/report-data-loader.js",
             **{f"/assets/vendor/{name}": f"/legacy/assets/vendor/{name}" for name in (
                 "vue.global.prod.js", "verdict-xlsx.js", "analysis-capabilities.js", "wcl_hardcore_api.js")},
             "/": "/index.html",
@@ -1628,7 +1634,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             "/LuraJudgement.html": "/legacy/frontend/report/lura.html",
         }
         path = route_map.get(path, path)
-        if path.startswith("/data/") and (Path(path).suffix.lower() != ".json"
+        if path.startswith(("/data/", "/legacy/data/")) and (Path(path).suffix.lower() != ".json"
                                              or not (self.current_user() or {}).get("canModify")):
             return self.send_error(HTTPStatus.FORBIDDEN)
         allowed = (
@@ -1644,6 +1650,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             or path.startswith("/legacy/assets/reports/") and Path(path).suffix.lower() == ".json"
             or path in {"/legacy/index.html", "/legacy/spec_catalog.json"}
             or path.startswith("/data/")
+            or path.startswith("/legacy/data/") and Path(path).suffix.lower() == ".json"
         )
         if public and not self.is_public_page(path) and path not in {"/frontend/auth/login.html", "/index.html",
                                 "/frontend/tools/raid-guide/index.html",

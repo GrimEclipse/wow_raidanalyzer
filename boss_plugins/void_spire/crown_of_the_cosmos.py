@@ -4613,7 +4613,7 @@ def analyze_fight(report_id, fight, actor_map, actor_type, payload):
             "analysisConfig": analysis_config,
             "fieldAuditUrl": (
                 "frontend/report/plugins/void_spire/crown_of_the_cosmos/audit.html"
-                f"?source=data/wcl_hardcore_api.json&report={report_id}&fight={fight['id']}"
+                f"?source=legacy/data/wcl_hardcore_api.json&report={report_id}&fight={fight['id']}"
             ),
             "fieldAudit": field_audit,
         },
@@ -4849,7 +4849,7 @@ def _build_aggregated_json(report_ids, options=None):
                 payload["fieldAudit"] = cached_audit
             else:
                 try:
-                    from tools.crown_single_fight_audit import build_single_fight_audit
+                    from legacy.tools.crown_single_fight_audit import build_single_fight_audit
                     progress(f"生成 Fight {fight['id']} 逐技能场地推演", 2)
                     payload["fieldAudit"] = build_single_fight_audit(
                         token, report_id, fight, actor_map, actor_type, actor_game_id,

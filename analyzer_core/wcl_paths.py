@@ -4,7 +4,7 @@
   开荒日：本地 01:00 前归属前一天（例 7/12 19:00～7/13 00:59 → 20260712）
 多日志：data/wcl_multi_<bossKey>_<导出日YYYYMMDD>.json
   导出日按中国时区当天，同天多次运行覆盖
-兼容：根目录 wcl_hardcore_api.json 仍可作为默认/调试产物。
+旧兼容产物：legacy/data/wcl_hardcore_api.json（不随代码发布）。
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from typing import Iterable, List, Optional, Union
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
-LEGACY_WCL_JSON = DATA_DIR / "wcl_hardcore_api.json"
+LEGACY_WCL_JSON = PROJECT_ROOT / "legacy" / "data" / "wcl_hardcore_api.json"
 MANIFEST_PATH = DATA_DIR / "manifest.json"
 
 CN_TZ = timezone(timedelta(hours=8))
