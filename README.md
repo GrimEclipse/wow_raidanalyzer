@@ -53,7 +53,7 @@ py analyze.py --version 12.0 --raid void_spire --boss crown_of_the_cosmos --repo
 - `frontend/report/`：报告入口、通用报告和 Boss 前端插件
 - `frontend/tools/`：团本手册、团队时间轴与在线执行器
 - `legacy/`：暂停维护的工会运营和单专精复盘
-- `assets/vendor/`：页面使用的第三方依赖及共用前端数据，仍为运行资源
+- `assets/vendor/`：当前页面、回放及视频导出使用的依赖与共用数据；仅供 12.0 页面使用的文件在 `legacy/assets/vendor/`
 - `tools/`：宇宙之冕报告仍使用的辅助与 Excel 导出代码；本地探针与测试不发布
 - `config/player_abilities.json`：按职业/专精维护的 WCL 已验证爆发、减伤、功能、打断与控制技能公共目录
 - `data/raid_calendar.db`：团本日历、出勤和拾取分配的本地持久化数据（不纳入 Git）

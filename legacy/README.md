@@ -15,3 +15,9 @@
 - `generic.html`：旧版通用纯页面报告。
 
 后续功能统一使用连续场地推演、录制与视频导出，不继续扩展这些技能快照页面。旧 URL 由 `server.py` 映射到归档目录，仍遵循原有登录与数据访问权限。
+
+`assets/vendor/` 保存仅供 12.0 页面使用的 Vue、Excel 导出、能力标记和旧数据钩子。当前回放仍使用的 Tailwind、法术提示、团长手册数据与 Mediabunny 留在项目公共 `assets/vendor/`。
+
+鲁拉页面默认展示 [83zAJ9QtNHWDfqxY / Fight 12](https://www.warcraftlogs.com/reports/83zAJ9QtNHWDfqxY?fight=12)：史诗击杀，约 8:35。报告位于 `assets/reports/lura_83zAJ9QtNHWDfqxY_fight12.json`，仅包含这一场。按原有鲁拉分析规则生成，页面继续支持导入其他历史 JSON。
+
+重新生成此示例：`py -3.9 legacy/build_lura_example.py`，使用服务器已有 WCL 凭据。该文件是明确选定的归档演示资源，普通分析输出与凭据仍不提交。

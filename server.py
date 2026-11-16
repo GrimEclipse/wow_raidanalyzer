@@ -1604,6 +1604,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                 path = new + path[len(old):]
         path = normalize_static_request_path(path)
         route_map = {
+            **{f"/assets/vendor/{name}": f"/legacy/assets/vendor/{name}" for name in (
+                "vue.global.prod.js", "verdict-xlsx.js", "analysis-capabilities.js", "wcl_hardcore_api.js")},
             "/": "/index.html",
             "/login": "/frontend/auth/login.html",
             "/account": "/frontend/auth/account.html",
@@ -1638,6 +1640,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             )
             or path.startswith("/frontend/")
             or path.startswith("/legacy/frontend/")
+            or path.startswith("/legacy/assets/vendor/") and Path(path).suffix.lower() == ".js"
+            or path.startswith("/legacy/assets/reports/") and Path(path).suffix.lower() == ".json"
             or path in {"/legacy/index.html", "/legacy/spec_catalog.json"}
             or path.startswith("/data/")
         )

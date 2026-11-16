@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <base href="/">
     <title>WCL 开荒复盘</title>
-    <script src="./assets/vendor/vue.global.prod.js"></script>
+    <script src="./legacy/assets/vendor/vue.global.prod.js"></script>
     <script src="./assets/vendor/tailwindcss.js"></script>
-    <script src="./assets/vendor/verdict-xlsx.js"></script>
+    <script src="./legacy/assets/vendor/verdict-xlsx.js"></script>
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -915,9 +915,9 @@
     </div>
 </div>
 
-<script src="./assets/vendor/wcl_hardcore_api.js"></script>
+<script src="./legacy/assets/vendor/wcl_hardcore_api.js"></script>
 <script src="./frontend/core/report-data-loader.js"></script>
-<script src="./assets/vendor/analysis-capabilities.js"></script>
+<script src="./legacy/assets/vendor/analysis-capabilities.js"></script>
 <script>
 const { createApp } = Vue;
 
@@ -2467,7 +2467,7 @@ createApp({
                 // 2) Browser-side real .xlsx fallback when the server export is unavailable.
                 try {
                     if (!window.VerdictXlsx || typeof window.VerdictXlsx.downloadVerdictXlsx !== 'function') {
-                        throw new Error('缺少 assets/vendor/verdict-xlsx.js');
+                        throw new Error('缺少 legacy/assets/vendor/verdict-xlsx.js');
                     }
                     window.VerdictXlsx.downloadVerdictXlsx(payload, { bossName: '宇宙之冕', filename });
                     this.verdictSavedDate = `${date} 已导出 Excel（浏览器）`;
