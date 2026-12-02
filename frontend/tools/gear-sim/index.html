@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0a07">
+  <title>配装模拟 | Mythic Analyzer</title>
+  <link rel="stylesheet" href="/frontend/core/design-system.css?v=az1">
+  <link rel="stylesheet" href="/frontend/tools/gear-sim/app.css?v=damage-columns">
+  <script>window.whTooltips = {colorLinks: false, iconizeLinks: false, renameLinks: false};</script>
+  <script defer src="/assets/vendor/wow-tooltips.js?v=5"></script>
+  <script defer src="/frontend/tools/gear-sim/app.js?v=cast-resources"></script>
+</head>
+<body class="cosmic-page gear-page">
+  <main class="cosmic-content cosmic-shell">
+    <header class="page-header">
+      <div><h1>配装模拟</h1><p id="engine-state" class="cosmic-muted" role="status">正在检测 SimC</p></div>
+      <a class="cosmic-button" href="/">返回首页</a>
+    </header>
+    <div class="layout">
+      <section class="glass-panel panel" aria-labelledby="import-title">
+        <h2 id="import-title">角色导入</h2>
+        <label class="cosmic-field">游戏内 /simc 导出
+          <textarea id="profile" rows="8" maxlength="128000" placeholder="在游戏内运行 /simc，然后粘贴完整文本"></textarea>
+        </label>
+        <div class="buttons"><button type="button" id="import" class="cosmic-button primary">读取角色</button></div>
+        <p id="character" class="cosmic-muted" role="status"></p>
+        <details id="gear-summary" hidden><summary>当前装备</summary><ul id="equipped" class="equipped"></ul></details>
+      </section>
+      <form id="simulation" class="glass-panel panel" aria-labelledby="simulation-title">
+        <h2 id="simulation-title">模拟设置</h2>
+        <label class="cosmic-field">模式<select id="mode">
+          <option value="quick">快速模拟（Quick Sim）</option>
+          <option value="test">快速换装测试</option>
+          <option value="compare">套装比较（Gear Compare）</option>
+          <option value="weights">属性权重（Stat Weights）</option>
+        </select></label>
+        <label class="cosmic-field fight-style">战斗场景<select id="fight-style"></select></label>
+        <fieldset><legend>基础场景</legend><div class="fields">
+          <label class="cosmic-field">Boss 目标数量<input id="targets" type="number" required min="1" max="20" value="1"></label>
+          <label class="cosmic-field">战斗时长（秒）<input id="duration" type="number" required min="15" max="900" value="300"></label>
+          <label class="cosmic-field">Boss 血量曲线<select id="boss-health-mode"></select></label>
+        </div></fieldset>
+        <fieldset id="scene-settings" hidden><legend>额外场景</legend>
+          <label class="cosmic-field">筛选和排行依据<select id="scene-objective">
+            <option value="priority">优先目标 DPS（主 Boss 和易伤 Add）</option>
+            <option value="total">全场 DPS</option>
+          </select></label>
+          <div id="scene-events"></div>
+          <div class="scene-actions">
+            <label class="cosmic-field">事件类型<select id="scene-type"></select></label>
+            <button type="button" id="add-scene-event" class="cosmic-button">添加事件</button>
+          </div>
+          <p id="scene-note" class="cosmic-muted"></p>
+        </fieldset>
+        <label class="cosmic-field">迭代总数<input id="iterations" type="number" required aria-describedby="budget"></label>
+        <p class="cosmic-muted" id="budget"></p>
+        <details id="raid-settings">
+          <summary>团队增益与嗜血</summary>
+          <div id="raid-buff-list" class="checks"></div>
+          <div class="fields">
+            <label class="check"><input type="checkbox" id="bloodlust" checked> 团队嗜血</label>
+            <label class="cosmic-field" id="bloodlust-timing">嗜血施放时间（秒）<input id="bloodlust-time" type="number" required min="0" max="299" value="0"></label>
+          </div>
+        </details>
+        <details id="talents-area">
+          <summary>快速模拟天赋比较</summary>
+          <p id="talents-hint" class="cosmic-muted">导入角色后可选择已保存的同专精天赋，或添加游戏天赋导入码。</p>
+          <div id="talent-loadouts" class="talent-loadouts"></div>
+          <div id="custom-talents"></div>
+          <button id="add-talent" type="button" class="cosmic-button" disabled>添加天赋方案</button>
+        </details>
+        <fieldset id="weights" hidden><legend>属性权重</legend><div id="stats" class="checks"></div></fieldset>
+        <div id="plans-area" hidden>
+          <p id="plan-hint" class="cosmic-muted"></p>
+          <label id="gear-method" class="cosmic-field" hidden>装备比较方式<select id="gear-method-select">
+            <option value="manual">逐套配置</option><option value="combinations">按勾选装备自动组合</option>
+          </select></label>
+          <p id="combination-hint" class="cosmic-muted" hidden></p>
+          <div id="gear-pool" hidden></div>
+          <div id="plans"></div>
+          <button type="button" id="add-plan" class="cosmic-button">添加方案</button>
+        </div>
+        <details id="apl-settings">
+          <summary>动作优先级（APL）</summary>
+          <label class="cosmic-field">使用<select id="apl-mode"><option value="default">SimC 默认 APL</option><option value="custom">自定义 APL</option></select></label>
+          <div id="custom-apl" hidden>
+            <div class="buttons">
+              <button id="export-apl" type="button" class="cosmic-button" disabled>读取当前专精的默认 APL</button>
+              <button id="apply-apl" type="button" class="cosmic-button" hidden>用默认 APL 替换草稿</button>
+            </div>
+            <p id="apl-message" class="cosmic-muted" role="status">导入角色后可读取默认 APL。</p>
+            <label id="apl-preview" class="cosmic-field" hidden>SimC 默认动作表
+              <textarea id="default-apl" rows="10" readonly spellcheck="false" wrap="off"></textarea>
+            </label>
+            <label class="cosmic-field">自定义动作表
+              <textarea id="apl" rows="8" maxlength="128000" spellcheck="false" wrap="off" placeholder="粘贴完整的 actions= 动作表，或填写 apl_variable 指令"></textarea>
+            </label>
+            <div class="buttons"><button id="save-apl" type="button" class="cosmic-button" disabled>为此专精保存</button></div>
+          </div>
+        </details>
+        <div class="buttons"><button id="run" class="cosmic-button primary" type="submit" disabled>开始模拟</button><button id="cancel" class="cosmic-button" type="button" hidden>取消任务</button></div>
+        <div id="progress-panel" class="progress-panel" hidden>
+          <div class="progress-label"><strong id="progress-stage"></strong><span id="progress-count" class="cosmic-muted"></span></div>
+          <progress id="sim-progress" aria-labelledby="progress-stage" max="1"></progress>
+        </div>
+        <p id="job-status" class="cosmic-status" role="status" aria-live="polite"></p>
+      </form>
+      <section id="result" class="glass-panel panel results" hidden aria-labelledby="result-title">
+        <h2 id="result-title">模拟结果</h2>
+        <ul id="result-meta" class="result-meta cosmic-muted" aria-label="模拟参数"></ul>
+        <section id="scene-result" aria-labelledby="scene-result-title" hidden>
+          <h3 id="scene-result-title">爆发时间轴</h3>
+          <p id="scene-winner"></p>
+          <div id="scene-timeline" class="scene-timeline" aria-label="场景与爆发施法时间"></div>
+          <ul id="scene-casts" class="result-meta" aria-label="爆发技能施放时间"></ul>
+          <details id="scene-trials"><summary>查看候选打法的筛选结果</summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">打法</th><th scope="col">优先目标 DPS</th><th scope="col">全场 DPS</th><th scope="col">迭代数</th></tr></thead>
+              <tbody id="scene-trial-rows"></tbody>
+            </table></div>
+          </details>
+        </section>
+        <div id="rank-chart" class="metrics" aria-label="平均 DPS 比较" hidden></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th id="result-plan" scope="col">方案</th><th scope="col">平均 DPS</th><th scope="col">与基线的差值</th><th scope="col">DPS 误差</th><th scope="col">引擎报告次数</th></tr></thead>
+          <tbody id="result-rows"></tbody>
+        </table></div>
+        <div id="weight-results" hidden><h3>属性权重</h3><ul id="weight-rows"></ul></div>
+        <section id="quick-details" aria-labelledby="quick-detail-title" hidden>
+          <h3 id="quick-detail-title">快速模拟详情</h3>
+          <ul id="dps-range" class="result-meta cosmic-muted" aria-label="DPS 样本范围"></ul>
+          <details open><summary>技能伤害构成</summary><div id="damage-chart" class="metrics"></div></details>
+          <details><summary>角色增益覆盖率</summary><div id="buff-chart" class="metrics"></div></details>
+          <details id="other-buff-details" hidden><summary>召唤物及其他目标的增益</summary>
+            <p class="cosmic-muted">覆盖率按效果目标的在场时间计算。</p>
+            <div id="other-buff-chart" class="metrics"></div>
+          </details>
+          <details><summary>施法时间轴</summary>
+            <p id="cast-caption" class="cosmic-muted"></p>
+            <div class="fields">
+              <label class="cosmic-field">筛选技能<input id="cast-search" type="search"></label>
+            </div>
+            <p id="cast-count" class="cosmic-muted"></p>
+            <div id="cast-scroll" class="table-wrap cast-scroll" tabindex="0" role="region" aria-label="施法记录"><table>
+              <thead><tr><th scope="col">时间</th><th scope="col">技能</th><th scope="col">目标</th><th scope="col">增益 / 资源</th></tr></thead>
+              <tbody id="cast-rows"></tbody>
+            </table></div>
+          </details>
+        </section>
+        <details id="engine-warnings" hidden><summary>SimC 引擎提示</summary><pre id="warning-text"></pre></details>
+      </section>
+    </div>
+  </main>
+  <template id="scene-event-template">
+    <fieldset class="scene-event">
+      <legend></legend>
+      <div class="fields">
+        <label class="cosmic-field">发生频率<select data-repeat>
+          <option value="once">单次</option><option value="repeat">重复</option>
+        </select></label>
+        <label class="cosmic-field">首次出现（秒）<input data-event="start" type="number" required min="0" max="899.999" step="0.001"></label>
+        <label class="cosmic-field" hidden>重复间隔（秒）<input data-event="interval" type="number" required min="0.001" max="900" step="0.001" disabled></label>
+        <label class="cosmic-field"><span data-duration-label>持续时间（秒）</span><input data-event="duration" type="number" required min="0.1" max="900" step="0.001"></label>
+        <label class="cosmic-field" hidden>每波数量<input data-event="count" type="number" required min="1" max="24" disabled></label>
+        <label class="cosmic-field" hidden>额外承伤（%）<input data-event="bonus" type="number" required min="0.1" max="1000" step="0.001" disabled></label>
+      </div>
+      <label class="check scene-clear" hidden><input data-event="clearDebuffs" type="checkbox" checked disabled> 消失时清除主 Boss 身上的负面效果</label>
+      <div class="buttons"><button type="button" class="cosmic-button" data-remove-event>移除此事件</button></div>
+    </fieldset>
+  </template>
+</body>
+</html>

@@ -36,6 +36,7 @@ start_app.bat
 - `/single-fight`：手动读取已配置工会的 report，按开荒日选择单场 Pull 并复用 Boss 逐场规则；相同 Fight 使用缓存
 - `/legacy`：暂停维护的工会运营和单专精战斗复盘；旧入口 `/raid-calendar`、`/loot` 和 `/spec-compare` 继续兼容
 - `/cooldowns`：团队技能时间轴查询与 MRT/NSRT 导出
+- `/gear-sim`：正式服角色配装模拟，支持快速模拟、换装、套装比较和属性权重
 - `/raid-calendar`：管理员专用的开荒出勤、需求权与装备分配日历（旧 `/loot` 地址继续兼容）
 - `/audit`：legacy 中的奥蕾莉亚场地快照明细（暂停维护）
 
@@ -56,6 +57,22 @@ py analyze.py --version 12.0 --raid void_spire --boss crown_of_the_cosmos --repo
 ```
 
 生成数据统一写入 `data/`。
+
+### 配装模拟
+
+从 [SimulationCraft 官方下载页](https://www.simulationcraft.org/download.html) 获取与正式服匹配的 Windows Nightly，解压后把 `SIMC_PATH` 设为 `simc.exe` 的完整路径，再启动 `server.py`。登录后从首页打开「配装模拟」，粘贴游戏内 `/simc` 导出。已导出的万奥宝典配置会传给引擎。设置 `SIMC_ENABLED=0` 可以关闭服务器的模拟任务。
+
+装备比较可按部位点选导入装备，也可勾选多个候选后自动组合。装备名支持悬停查看 Wowhead 提示。快速模拟支持同专精的已保存天赋和游戏天赋导入码，以平均 DPS 比较，并为领先方案展示技能伤害、增益覆盖率和施法时间轴。只有重放 DPS 与 SimC 记录的最高场次吻合时，时间轴才标为最高 DPS 场次。运行中可查看 SimC 上报的进度。
+
+「迭代总数」会分给当前装备基线、候选套装或属性计算。300 秒单目标推荐 3,000 次，总上限 20,000 次。更长或更复杂的场景会调低上限。服务器一次运行一个低优先级 SimC 进程。可用逻辑处理器至少 8 个且支持进程亲和性控制的 Windows 服务器会在 Boss 分析空闲时启用 4 线程，其他环境最多用 2 线程。Boss 分析排队或运行时，新的模拟会等候。Boss 开始分析后，已经启动的 4 线程模拟会暂时限制到 2 个逻辑处理器。SimC 连续 90 秒没有输出或报告写入时，服务器会停止该进程。排队和运行时都可以取消，重新打开配装模拟页面会恢复对当前账号活动任务的跟踪。结果保留 SimC 版本、游戏构建、热修日期和设置。自定义 APL 可以按专精保存在当前浏览器。
+
+本地命令行同样接收 JSON 请求。`profile` 是 `/simc` 导出文本，`settings.iterations` 是总数。模式可用 `quick`、`test`、`compare`、`weights`、`apl`。装备候选编号可通过 `POST /api/gear-sim/import` 查看，`plans` 中每套方案用 `changes` 指定部位与候选编号。网页提交到 `POST /api/gear-sim/jobs`，轮询 `GET /api/gear-sim/jobs/{id}`，通过 `POST /api/gear-sim/jobs/{id}/cancel` 取消。
+
+SimC 支持的角色可在快速模拟、换装测试和套装比较中使用「自定义」场景。可以逐项选择团队增益，并独立设置嗜血及其施放秒数。Boss 可保持 100%、随时间线性降至 0%，或保持 1%。线性模式使用 SimC 的固定时长生命曲线和大生命池，按预设时间进入斩杀。额外场景可加入移动、主 Boss 易伤、短命 Add、易伤 Add 和主 Boss 消失。每条事件可选择单次或重复，首次出现须早于战斗结束。保留负面效果的消失使用主 Boss 零承伤和 APL 停手、转火来近似。识别到爆发技能时，每个候选打法先筛选 120 次，正式复测使用玩家设置的预算和独立随机种子。装备方案统一复用选定打法。
+
+```powershell
+py -3.9 -m analyzer_core.gear_sim request.json --simc 'C:\Tools\SimulationCraft\simc.exe'
+```
 
 首页与在线分析保留 12.1 / 12.2 版本选择；12.2 目前是待接入的空目录，已有 12.1 分析继续可用。
 

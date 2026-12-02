@@ -33,6 +33,8 @@ from analyzer_core.wcl_service import SharedWclService, AdmissionError
 from analyzer_core.analysis_admission import AnalysisUsage
 from analyzer_core.analysis_scope import fight_accounting_scope
 from analyzer_core.app_update import APP_VERSION, git as update_git, update_status
+from analyzer_core import gear_sim, gear_sim_jobs
+from analyzer_core.gear_sim_scenario import EVENT_TYPES, MAX_EVENTS, SCREEN_ITERATIONS
 
 
 ROOT = Path(__file__).resolve().parent
@@ -118,6 +120,34 @@ JOBS_LOCK = threading.Lock()
 UPDATE_IN_PROGRESS = threading.Event()
 UPDATE_START_LOCK = threading.Lock()
 JOB_SEMAPHORE = JobSlots(MAX_JOB_THREADS, MAX_USER_JOB_THREADS)
+
+
+def boss_jobs_waiting():
+    with JOBS_LOCK:
+        return any(job.status == "queued" for job in JOBS.values())
+
+
+GEAR_JOBS = gear_sim_jobs.GearSimJobs(boss_jobs_waiting)
+
+
+def gear_sim_options():
+    engine = None
+    message = ""
+    if environment_setting("SIMC_ENABLED", "1") == "0":
+        message = "服务器已关闭配装模拟。"
+    else:
+        try:
+            engine = gear_sim.engine_path(environment_setting("SIMC_PATH"))
+        except gear_sim.EngineUnavailable as error:
+            message = str(error)
+    return engine, {
+        "ready": engine is not None, "message": message,
+        "fightStyles": gear_sim.FIGHT_STYLES, "stats": gear_sim.STATS, "defaultStats": gear_sim.DEFAULT_STATS,
+        "healthModes": gear_sim.HEALTH_MODES, "raidBuffs": gear_sim.RAID_BUFFS,
+        "recommendedIterations": gear_sim.RECOMMENDED_ITERATIONS, "maxIterations": gear_sim.MAX_ITERATIONS,
+        "maxPlans": gear_sim.MAX_PLANS, "maxTalentPlans": gear_sim.MAX_TALENT_PLANS,
+        "sceneEventTypes": EVENT_TYPES, "maxSceneEvents": MAX_EVENTS, "sceneScreenIterations": SCREEN_ITERATIONS,
+    }
 
 
 def admitted_job(user, *, register=False):
@@ -308,6 +338,14 @@ def acquire_job_slot(job: Job):
 
     set_job_progress(job, status="queued", percent=1, message="等待可用分析线程", stage="queued", force=True)
     JOB_SEMAPHORE.acquire(job.owner_user_id, on_wait=report_queue)
+    GEAR_JOBS.boss_started()
+
+
+def release_job_slot(job: Job):
+    try:
+        JOB_SEMAPHORE.release(job.owner_user_id)
+    finally:
+        GEAR_JOBS.boss_finished()
 
 
 def translate_plugin_progress(job: Job, raw_event: dict):
@@ -448,9 +486,11 @@ def run_job(job: Job, payload: dict, credentials: WclCredentials):
             "stage": "error",
         })
     finally:
-        ANALYSIS_USAGE.finish(job.id, job.status)
-        if acquired:
-            JOB_SEMAPHORE.release(job.owner_user_id)
+        try:
+            ANALYSIS_USAGE.finish(job.id, job.status)
+        finally:
+            if acquired:
+                release_job_slot(job)
 
 
 def run_single_fight_job(job: Job, payload: dict, credentials: WclCredentials):
@@ -495,9 +535,11 @@ def run_single_fight_job(job: Job, payload: dict, credentials: WclCredentials):
             "message": str(exc), "stage": "error",
         })
     finally:
-        ANALYSIS_USAGE.finish(job.id, job.status)
-        if acquired:
-            JOB_SEMAPHORE.release(job.owner_user_id)
+        try:
+            ANALYSIS_USAGE.finish(job.id, job.status)
+        finally:
+            if acquired:
+                release_job_slot(job)
 
 
 def run_latest_single_fight_job(job: Job, payload: dict, credentials: WclCredentials):
@@ -565,9 +607,11 @@ def run_latest_single_fight_job(job: Job, payload: dict, credentials: WclCredent
             "message": str(exc), "stage": "error",
         })
     finally:
-        ANALYSIS_USAGE.finish(job.id, job.status)
-        if acquired:
-            JOB_SEMAPHORE.release(job.owner_user_id)
+        try:
+            ANALYSIS_USAGE.finish(job.id, job.status)
+        finally:
+            if acquired:
+                release_job_slot(job)
 
 
 def json_bytes(data, status=HTTPStatus.OK):
@@ -628,23 +672,32 @@ def wowhead_spell_tooltip(spell_id, query=""):
     """
     from boss_plugins.venomous_abyss.shared import local_spell_tooltip
 
-    spell_id = int(spell_id)
+    return fetch_wowhead_tooltip("spell", spell_id, query) or local_spell_tooltip(int(spell_id))
+
+
+def fetch_wowhead_tooltip(kind, entry_id, query=""):
+    entry_id = int(entry_id)
     incoming = parse_qs(query, keep_blank_values=False)
     params = {}
     for key in ("dd", "dataEnv", "locale"):
         value = str((incoming.get(key) or [""])[0]).strip()
         if value.isdigit():
             params[key] = value
+    if kind == "item":
+        for key in ("bonus", "gems", "ench", "ilvl", "upgd", "lvl", "crafted-stats"):
+            value = (incoming.get(key) or [""])[0]
+            if len(value) <= 160 and re.fullmatch(r"[0-9]+(?::[0-9]+)*", value):
+                params[key] = value
     params.setdefault("dataEnv", "1")
     params.setdefault("locale", "4")
-    cache_key = (spell_id, tuple(sorted(params.items())))
+    cache_key = (kind, entry_id, tuple(sorted(params.items())))
     now = time.time()
     with WOWHEAD_TOOLTIP_CACHE_LOCK:
         cached = WOWHEAD_TOOLTIP_CACHE.get(cache_key)
         if cached and now - cached[0] < WOWHEAD_TOOLTIP_CACHE_TTL_SECONDS:
             return cached[1]
 
-    url = f"{WOWHEAD_TOOLTIP_BASE_URL}/tooltip/spell/{spell_id}?{urlencode(params)}"
+    url = f"{WOWHEAD_TOOLTIP_BASE_URL}/tooltip/{kind}/{entry_id}?{urlencode(params)}"
     proxy_url = environment_setting("WCL_PROXY", "http://127.0.0.1:7890")
     proxies = {"http": proxy_url, "https": proxy_url} if proxy_url else None
     loopback_proxy = bool(
@@ -682,10 +735,12 @@ def wowhead_spell_tooltip(spell_id, query=""):
         if not isinstance(payload, dict) or not payload.get("name") or not payload.get("tooltip"):
             raise ValueError("Wowhead tooltip payload is incomplete")
         with WOWHEAD_TOOLTIP_CACHE_LOCK:
+            if len(WOWHEAD_TOOLTIP_CACHE) >= 1024:
+                WOWHEAD_TOOLTIP_CACHE.pop(next(iter(WOWHEAD_TOOLTIP_CACHE)))
             WOWHEAD_TOOLTIP_CACHE[cache_key] = (now, payload)
         return payload
     except Exception:
-        return local_spell_tooltip(spell_id)
+        return None
 
 
 def safe_redirect_target(value, default="/online"):
@@ -746,16 +801,30 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                     urlparse(self.path).query,
                 )
             ))
+        item_tooltip = re.fullmatch(r"/wowhead-tooltip/tooltip/item/([0-9]{1,10})", path)
+        if item_tooltip:
+            item_id = int(item_tooltip[1])
+            tooltip = fetch_wowhead_tooltip("item", item_id, urlparse(self.path).query)
+            if tooltip is None:
+                tooltip = {"name": f"物品 {item_id}", "tooltip": "<table><tr><td>暂时无法读取 Wowhead 物品信息</td></tr></table>"}
+            return self.send_response_body(*json_bytes(tooltip))
 
         user = self.require_user(path)
         if not user:
             return None
+        if path == "/api/gear-sim/options":
+            options = {**gear_sim_options()[1], "activeJob": GEAR_JOBS.active_for_owner(user["id"])}
+            return self.send_response_body(*json_bytes(options))
+        gear_job = re.fullmatch(r"/api/gear-sim/jobs/([a-f0-9]{32})", path)
+        if gear_job:
+            return self.gear_job_response(gear_job[1], user)
         if path == "/api/system/update":
             if not user["isAdmin"]:
                 return self.json_error("仅管理员可检查更新。", HTTPStatus.FORBIDDEN)
             status = update_status(ROOT)
             with JOBS_LOCK:
                 status["activeJobs"] = sum(job.status in {"queued", "running"} for job in JOBS.values())
+            status["activeJobs"] += GEAR_JOBS.active_count()
             status["canApply"] = status["canApply"] and not status["activeJobs"] and not UPDATE_IN_PROGRESS.is_set()
             status["updating"] = UPDATE_IN_PROGRESS.is_set()
             return self.send_response_body(*json_bytes(status))
@@ -898,6 +967,11 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
         user = self.require_user(path)
         if not user:
             return None
+        if path in {"/api/gear-sim/import", "/api/gear-sim/jobs"}:
+            return self.handle_gear_sim(path, user)
+        gear_cancel = re.fullmatch(r"/api/gear-sim/jobs/([a-f0-9]{32})/cancel", path)
+        if gear_cancel:
+            return self.gear_job_response(gear_cancel[1], user, cancel=True)
         if path == "/api/system/update":
             if not user["isAdmin"]:
                 return self.json_error("仅管理员可更新服务。", HTTPStatus.FORBIDDEN)
@@ -924,6 +998,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                 with JOBS_LOCK:
                     if any(job.status in {"queued", "running"} for job in JOBS.values()):
                         return self.json_error("仍有分析任务运行，请等待完成。", HTTPStatus.CONFLICT)
+                if GEAR_JOBS.active_count():
+                    return self.json_error("仍有配装模拟任务，请等待完成或取消。", HTTPStatus.CONFLICT)
                 UPDATE_IN_PROGRESS.set()
             try:
                 with log_path.open("ab") as log:
@@ -1017,12 +1093,12 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
     def request_path(self):
         return unquote(urlparse(self.path).path)
 
-    def read_json_body(self):
+    def read_json_body(self, max_bytes=MAX_JSON_BODY):
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError as error:
             raise ValueError("无效的请求长度。") from error
-        if length < 0 or length > MAX_JSON_BODY:
+        if length < 0 or length > max_bytes:
             raise ValueError("请求内容过大。")
         raw = self.rfile.read(length).decode("utf-8") if length else "{}"
         payload = json.loads(raw or "{}")
@@ -1247,6 +1323,33 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             )
         except (AuthError, ValueError, json.JSONDecodeError) as error:
             return self.json_error(str(error), HTTPStatus.BAD_REQUEST)
+
+    def handle_gear_sim(self, path, user):
+        try:
+            payload = self.read_json_body(max_bytes=1024 * 1024)
+            if path.endswith("/import"):
+                character = gear_sim.parse_character(payload.get("profile"))
+                return self.send_response_body(*json_bytes(character.summary()))
+            engine, options = gear_sim_options()
+            if not engine:
+                return self.json_error(options["message"], HTTPStatus.SERVICE_UNAVAILABLE)
+            prepared = gear_sim.build_input(payload)
+            with UPDATE_START_LOCK:
+                if UPDATE_IN_PROGRESS.is_set():
+                    return self.json_error("服务正在更新。", HTTPStatus.SERVICE_UNAVAILABLE)
+                job = gear_sim_jobs.Job(user["id"], payload, engine, prepared)
+                snapshot = GEAR_JOBS.submit(job)
+            return self.send_response_body(*json_bytes(snapshot, HTTPStatus.ACCEPTED))
+        except ValueError as error:
+            return self.json_error(str(error), HTTPStatus.BAD_REQUEST)
+        except gear_sim_jobs.QueueBusy as error:
+            return self.json_error(str(error), HTTPStatus.TOO_MANY_REQUESTS)
+
+    def gear_job_response(self, job_id, user, *, cancel=False):
+        snapshot = GEAR_JOBS.get(job_id, user["id"], cancel=cancel)
+        if snapshot is None:
+            return self.json_error("找不到模拟任务，结果可能已过期。", HTTPStatus.NOT_FOUND)
+        return self.send_response_body(*json_bytes(snapshot))
 
     def handle_write(self, path, user):
         calendar_paths = {"/api/raid-calendar/setup", "/api/loot/setup",
@@ -1625,6 +1728,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             "/raid-calendar": "/legacy/frontend/raid-calendar/index.html",
             "/loot": "/legacy/frontend/raid-calendar/index.html",
             "/cooldowns": "/frontend/tools/raid-cooldowns/index.html",
+            "/gear-sim": "/frontend/tools/gear-sim/index.html",
             "/mythic-dungeon": "/frontend/tools/mythic-dungeon/index.html",
             "/raid-guide": "/frontend/tools/raid-guide/index.html",
             "/demos": "/frontend/tools/mechanic-demos/index.html",
@@ -1755,7 +1859,11 @@ def main():
     print(f"完整 Web 服务已启动：{url}（监听 {args.host}:{args.port}）", flush=True)
     if args.open:
         webbrowser.open(url)
-    httpd.serve_forever()
+    try:
+        httpd.serve_forever()
+    finally:
+        GEAR_JOBS.close()
+        httpd.server_close()
 
 
 if __name__ == "__main__":
