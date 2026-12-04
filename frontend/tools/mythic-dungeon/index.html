@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>大秘境抄轴工具，Mythic Analyzer</title>
-  <link rel="stylesheet" href="/frontend/tools/mythic-dungeon/app.css">
+  <link rel="stylesheet" href="/frontend/tools/mythic-dungeon/app.css?v=12.2">
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,10 @@
   </header>
 
   <main>
+    <details id="season3-journal" class="season-notice" hidden>
+      <summary>12.2 第 3 赛季地下城手册</summary>
+      <ul id="season3-dungeons"></ul>
+    </details>
     <form id="wcl-run-form" class="wcl-run-form">
       <div><strong>分析自己的大秘境日志</strong><p>登录后使用共享 WCL 服务，输入 Report 与大秘境 Fight ID。未配置的副本可先查看公开完成日志的实际施法预览。</p></div>
       <label>Report 链接或编号<input name="reportCode" required placeholder="WCL Report 链接或编号"></label>
@@ -114,6 +118,6 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/frontend/tools/mythic-dungeon/app.js"></script>
+  <script src="/frontend/tools/mythic-dungeon/app.js?v=12.2"></script>
 <script src="/frontend/core/home-button.js?v=1"></script><script src="/frontend/core/azeroth-shell.js?v=20261013-shared"></script></body>
 </html>

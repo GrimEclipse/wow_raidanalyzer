@@ -8,3 +8,7 @@
 .analysis-entry input{border-color:var(--az-brass);background:var(--az-inset);color:var(--az-text);border-radius:3px}
 .entry-links a{color:var(--az-gold)}
 @media(max-width:650px){.analysis-entry{padding:18px}.topbar .brand-wrap{flex-wrap:wrap}.brand-name small{display:none}}
+.analysis-entry textarea{width:100%;resize:vertical;min-height:58px;padding:10px 13px;border:1px solid var(--az-brass);border-radius:3px;background:var(--az-inset);color:var(--az-text);font:inherit}
+.home-archive{margin-top:24px;padding:16px 20px}.home-archive summary{cursor:pointer;color:var(--az-gold-hi);font-weight:700}
+.home-archive a,.home-dungeons a{color:var(--az-gold)}
+.home-dungeons{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 20px;margin:0 0 14px;padding:16px 20px;list-style:none}

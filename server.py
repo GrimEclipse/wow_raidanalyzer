@@ -848,6 +848,25 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             return self.send_response_body(*json_bytes({"users": AUTH.list_users()}))
         if path == "/api/catalog":
             return self.send_response_body(*json_bytes(to_frontend_catalog()))
+        guide_timeline = re.fullmatch(r"/api/raid-guide/timelines/([A-Za-z0-9]{16})/([0-9]{1,8})", path)
+        if guide_timeline:
+            from analyzer_core.raid_guide import cast_timeline, reference_encounters
+
+            report_id, fight_id = guide_timeline[1], int(guide_timeline[2])
+            encounter_ids = reference_encounters(report_id, fight_id)
+            if not encounter_ids:
+                return self.json_error("手册没有收录这场击杀。", HTTPStatus.NOT_FOUND)
+            credentials = self.require_wcl_credentials(user)
+            if not credentials:
+                return None
+            try:
+                with use_wcl_credentials(credentials, observer=WCL_SERVICE.observe):
+                    timeline = cast_timeline(report_id, fight_id, encounter_ids)
+            except ValueError as error:
+                return self.json_error(str(error), HTTPStatus.CONFLICT)
+            except (OSError, RuntimeError, KeyError):
+                return self.json_error("暂时无法从 WCL 读取这场施法时间轴，请稍后重试。", HTTPStatus.BAD_GATEWAY)
+            return self.send_response_body(*json_bytes(timeline))
         if path == "/api/single-fight/config":
             from analyzer_core.player_abilities import catalog_summary
             from analyzer_core.single_fight import load_single_fight_config
@@ -1658,6 +1677,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             "/assets/spells/853.jpg", "/assets/spells/192058.jpg", "/assets/spells/46968.jpg", "/assets/spells/5484.jpg", "/assets/spells/115750.jpg", "/assets/spells/31661.jpg", "/assets/spells/119381.jpg", "/assets/spells/8122.jpg", "/assets/spells/357214.jpg", "/assets/spells/107570.jpg", "/assets/spells/408.jpg",
             "/assets/spells/30283.jpg", "/assets/spells/179057.jpg", "/assets/spells/132469.jpg", "/assets/spells/51490.jpg", "/assets/spells/5211.jpg", "/assets/spells/221562.jpg", "/assets/spells/368970.jpg", "/assets/spells/108199.jpg", "/assets/spells/202137.jpg",
             "/frontend/core/home-workspace.css", "/frontend/core/home-workspace.js",
+            "/frontend/core/wcl-report-links.js",
             "/frontend/core/mechanic-workbench.css", "/frontend/core/mechanic-workbench.js",
             "/assets/vendor/mediabunny-1.65.0.min.mjs",
             "/frontend/report/plugins/venomous_abyss/vashnik/wave-replay.js",
@@ -1699,7 +1719,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                         "/frontend/core/azeroth-shell.js", "/frontend/core/azeroth-skin.css",
                         "/frontend/core/replay-audio.js",
                         "/frontend/core/wcl-status.js",
-                        "/assets/vendor/wow-tooltips.js", "/assets/vendor/zone54-raid-guide-data.js"}
+                        "/assets/vendor/wow-tooltips.js", "/assets/vendor/zone54-raid-guide-data.js",
+                        "/assets/vendor/raid-guide-12.2-data.js"}
 
     def handle_static(self, path, public=False):
         for old, new in (("/frontend/tools/raid-calendar/", "/legacy/frontend/raid-calendar/"),
@@ -1764,7 +1785,8 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                                 "/frontend/core/azeroth-shell.js", "/frontend/core/azeroth-skin.css",
                                 "/frontend/core/replay-audio.js",
                                 "/frontend/core/wcl-status.js",
-                                "/assets/vendor/wow-tooltips.js", "/assets/vendor/zone54-raid-guide-data.js"} \
+                                "/assets/vendor/wow-tooltips.js", "/assets/vendor/zone54-raid-guide-data.js",
+                                "/assets/vendor/raid-guide-12.2-data.js"} \
                 and not path.startswith(PUBLIC_THEME_PREFIXES):
             allowed = False
         if not allowed or any(part.startswith(".") for part in Path(path).parts):

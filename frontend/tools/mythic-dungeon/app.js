@@ -282,11 +282,20 @@ $("#related-player").addEventListener("change", (event) => {
 
 loadManifest();
 
+fetch("/boss_catalog.json").then(async response => {
+  if (!response.ok) return;
+  const {versions} = await response.json();
+  const dungeons = versions.find(version => version.version === "12.2")?.dungeons || [];
+  $("#season3-dungeons").innerHTML = dungeons.map(({name, journalUrl}) =>
+    `<li><a href="${escapeHtml(journalUrl)}" target="_blank" rel="noreferrer">${escapeHtml(name)}</a></li>`).join("");
+  $("#season3-journal").hidden = !dungeons.length;
+}).catch(() => {});
+
 fetch("/api/mythic-dungeon/options", {cache:"no-store"}).then(async response => {
   if (!response.ok) return;
   const data = await response.json();
   $("#dungeon-rule").insertAdjacentHTML("beforeend", (data.dungeons || []).map(row =>
-    `<option value="${escapeHtml(row.key)}">${escapeHtml(row.name)} · 已配置规则</option>`).join(""));
+    `<option value="${escapeHtml(row.key)}">${escapeHtml(row.name)}（已配置规则）</option>`).join(""));
 }).catch(() => {});
 
 $("#wcl-run-form").addEventListener("submit", async event => {

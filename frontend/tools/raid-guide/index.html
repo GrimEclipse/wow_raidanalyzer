@@ -14,6 +14,7 @@
     </script>
     <script src="assets/vendor/wow-tooltips.js?v=3"></script>
     <script src="assets/vendor/zone54-raid-guide-data.js?v=20261109-kithix-reviewed"></script>
+    <script src="assets/vendor/raid-guide-12.2-data.js?v=71269"></script>
     <link rel="stylesheet" href="/frontend/core/auth-dialog.css?v=1.4.0">
     <style>
         :root {
@@ -166,6 +167,13 @@
         .english { color: #98a5b7; font-size: 14px; letter-spacing: .03em; }
         .hero-summary { margin: 20px 0 0; color: #c3ccd8; max-width: 680px; font-size: 15px; line-height: 1.75; }
         .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+        .hero-meta a,.guide-arena a { color: #f1d495; }
+        .guide-ptr { color: #cda966; }
+        .guide-picker { color: inherit; background: #151210; border: 1px solid #665135; border-radius: 5px; padding: 6px 8px; max-width: 100%; }
+        .guide-arena { margin: 18px 0; border: 1px solid var(--line); padding: 12px; }
+        .guide-arena summary { cursor: pointer; }
+        .guide-arena label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .guide-arena img { display: block; width: 100%; max-height: 500px; object-fit: contain; background: #0d0c0b; }
         .pill {
             display: inline-flex;
             align-items: center;
@@ -343,6 +351,8 @@
             background: #111824;
         }
         .timeline-tabs { display: flex; gap: 7px; }
+        .timeline-reference { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0 18px 16px; }
+        .timeline-reference [role="status"] { color: #cda966; }
         .timeline-tab {
             min-width: 92px;
             padding: 7px 12px;
@@ -659,7 +669,7 @@
 <div class="app">
     <aside class="sidebar">
         <div class="brand">
-            <div class="brand-mark">12.1</div>
+            <div id="guideBrandVersion" class="brand-mark">12.2</div>
             <div>
                 <h1>团本手册</h1>
                 <p>当季团本与首领</p>
@@ -669,6 +679,11 @@
             <a href="index.html">功能首页</a>
             <a href="frontend/report/index.html">日志分析</a>
         </div>
+        <label class="side-label" for="guideVersion">团长手册版本</label>
+        <select id="guideVersion" class="guide-picker">
+            <option value="12.2">12.2</option>
+            <option value="12.1">12.1</option>
+        </select>
         <div class="side-label">Encounter index</div>
         <nav id="bossList" class="boss-list" aria-label="Boss 切换"></nav>
         <p class="sidebar-note">
@@ -696,6 +711,7 @@
                 <a href="/raid-guide#evidence" data-section-target="evidence">开发 ID 明细</a>
             </nav>
 
+            <div id="arena"></div>
             <div id="energy"></div>
 
             <section id="phases" class="guide-section">
@@ -759,18 +775,25 @@
 
 <script>
 (() => {
-    const guide = window.ZONE54_RAID_GUIDE;
+    const requestedBoss = new URLSearchParams(location.hash.slice(1)).get("boss");
+    const requestedVersion = new URLSearchParams(location.search).get("version");
+    const guides = {"12.2": window.RAID_GUIDE_12_2, "12.1": window.ZONE54_RAID_GUIDE};
+    const guideHasBoss = (guide, key) => guide?.bosses.some(boss => boss.key === key || boss.aliases?.includes(key));
+    const version = guides[requestedVersion] ? requestedVersion
+        : (guideHasBoss(guides["12.1"], requestedBoss) ? "12.1" : "12.2");
+    const guide = guides[version];
     if (!guide || !Array.isArray(guide.bosses)) {
-        document.body.innerHTML = '<div style="padding:40px;color:#ff8b91">团本手册数据未生成。请运行 tools/build_zone54_raid_guide.py。</div>';
+        document.body.innerHTML = '<div style="padding:40px;color:#ff8b91">团本手册数据读取失败。请刷新页面。</div>';
         return;
     }
 
     const state = {
-        bossKey: new URLSearchParams(location.hash.slice(1)).get('boss') || guide.bosses[0].key,
+        bossKey: requestedBoss || guide.bosses[0].key,
         category: "all",
         query: "",
         reviewedOnly: false,
-        timelineDifficulty: "heroic"
+        timelineDifficulty: "heroic",
+        timelineKey: ""
     };
     const byKey = Object.fromEntries(guide.bosses.map(boss => [boss.key, boss]));
     for (const boss of guide.bosses) {
@@ -781,6 +804,11 @@
         .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
+    $("guideVersion").value = version;
+    $("guideBrandVersion").textContent = version;
+    $("guideVersion").addEventListener("change", event => {
+        location.href = `/raid-guide?version=${encodeURIComponent(event.target.value)}`;
+    });
 
     function spellById(boss, spellID) {
         return boss.spells.find(spell => Number(spell.spellID) === Number(spellID));
@@ -792,9 +820,18 @@
     }
 
     function isPhaseSignal(boss, spellID) {
-        return Object.values(boss.timelines || {}).some(timeline =>
+        return ["normal", "heroic", "mythic"].flatMap(mode => combatLogs(boss, mode)).some(timeline =>
             (timeline.phaseMarkers || []).some(marker => Number(marker.spellID) === Number(spellID))
         );
+    }
+
+    function combatLogs(boss, mode) {
+        const samples = boss.timelines?.[mode];
+        return (Array.isArray(samples) ? samples : [samples]).filter(Boolean);
+    }
+
+    function timelineKey(timeline) {
+        return `${timeline.reportID}/${timeline.fightID}`;
     }
 
     function displaySpellTags(boss, spell) {
@@ -946,11 +983,39 @@
 
     function renderHero(boss) {
         $("hero").style.backgroundImage = boss.image ? `url("/${boss.image.replace(/^\/+/, "")}")` : "";
-        $("bossEyebrow").textContent = `${boss.raidNameZh || "12.1"}，Encounter ${String(boss.order).padStart(2, "0")}`;
+        $("bossEyebrow").textContent = `${version}，${boss.raidNameZh || guide.raidNameZh}，首领 ${String(boss.order).padStart(2, "0")}`;
         $("bossName").textContent = boss.nameZh;
         $("bossEnglish").textContent = boss.nameEn;
         $("bossSummary").textContent = boss.summary;
-        $("bossMeta").innerHTML = "";
+        $("bossMeta").innerHTML = boss.journalUrl ? `<span class="guide-ptr">PTR Build ${escapeHtml(guide.build)}</span>
+            <a href="${escapeHtml(boss.journalUrl)}" target="_blank" rel="noreferrer">Exwind 地下城手册 ↗</a>
+            ${boss.phaseNote ? `<span>${escapeHtml(boss.phaseNote)}</span>` : ""}` : "";
+    }
+
+    function renderArena(boss) {
+        const panel = $("arena");
+        const maps = boss.maps || [];
+        panel.innerHTML = maps.length ? `<details class="guide-arena">
+            <summary>场地地图</summary>
+            <label>地图 <select class="guide-picker" aria-label="场地地图">${maps.map((map, index) =>
+                `<option value="${index}">${escapeHtml(map.label)}（${Number(map.yards)} 码）</option>`).join("")}</select>
+                <a href="https://raidplan.io/" target="_blank" rel="noreferrer">RaidPlan.io ↗</a></label>
+            <a class="arena-image" target="_blank" rel="noreferrer"><img loading="lazy" alt=""></a>
+        </details>` : "";
+        if (!maps.length) return;
+        const select = panel.querySelector("select");
+        const link = panel.querySelector(".arena-image");
+        const image = link.querySelector("img");
+        function showMap() {
+            const map = maps[Number(select.value)];
+            link.href = "/" + map.path;
+            image.src = link.href;
+            image.alt = `${boss.nameZh}，${map.label}`;
+        }
+        select.addEventListener("change", showMap);
+        panel.querySelector("details").addEventListener("toggle", event => {
+            if (event.target.open && !image.getAttribute("src")) showMap();
+        });
     }
 
     function renderEnergy(boss) {
@@ -1010,17 +1075,18 @@
 
     function renderTimeline(boss) {
         const panel = $("timelinePanel");
-        const timelines = boss.timelines || {};
-        const available = ["normal", "heroic", "mythic"].filter(mode => timelines[mode]);
+        const available = ["normal", "heroic", "mythic"].filter(mode => combatLogs(boss, mode).length);
         if (!available.length) {
-            panel.innerHTML = '<div class="timeline-empty">当前尚无正式服击杀时间轴；技能信息以测试服资料为准。</div>';
+            panel.innerHTML = '<div class="timeline-empty">尚未收录经过核对的击杀时间轴。技能顺序请先参考上方的战斗流程。</div>';
             return;
         }
-        if (!timelines[state.timelineDifficulty]) {
+        if (!available.includes(state.timelineDifficulty)) {
             state.timelineDifficulty = available[0];
         }
         const mode = state.timelineDifficulty;
-        const timeline = timelines[mode];
+        const samples = combatLogs(boss, mode);
+        const timeline = samples.find(sample => timelineKey(sample) === state.timelineKey) || samples[0];
+        state.timelineKey = timelineKey(timeline);
         const duration = Number(timeline.durationMs || 1);
         const markers = (timeline.phaseMarkers || [])
             .filter(marker => marker.phase !== "kill")
@@ -1113,26 +1179,65 @@
                                 data-timeline-mode="${item}">${difficultyLabel} 击杀</button>`;
                         }).join("")}
                     </div>
+                    ${samples.length > 1 ? `<label>击杀日志 <select id="timelineSample" class="guide-picker">${samples.map((sample, index) =>
+                        `<option value="${escapeHtml(timelineKey(sample))}"${timelineKey(sample) === state.timelineKey ? " selected" : ""}>
+                        ${escapeHtml(sample.label || (sample.ptr ? `PTR 样本 ${index + 1}，Fight ${sample.fightID}`
+                            : `${sample.reportID} / Fight ${sample.fightID}（${formatTime(sample.durationMs)}）`))}</option>`).join("")}</select></label>` : ""}
                     <a class="timeline-source" href="${reportUrl}" target="_blank" rel="noreferrer">
                         查看击杀日志
                     </a>
                 </div>
-                <p class="timeline-context">技能顺序取自完整击杀；依血量触发的阶段时刻会随团队输出变化。</p>
-                <div class="timeline-content">
+                <p class="timeline-context">${timeline.ptr
+                    ? "来自英雄 PTR 击杀。站内时间轴显示敌方成功施法，阶段时刻随队伍输出变化。"
+                    : "技能顺序取自完整击杀；依血量触发的阶段时刻会随团队输出变化。"}</p>
+                ${timeline.ptr && !timeline.events ? `<div class="timeline-content timeline-reference">
+                    <button id="readTimeline" class="timeline-tab" type="button">读取施法时间轴</button>
+                    <a id="timelineSignIn" hidden>登录后读取 →</a><span id="timelineMessage" role="status"></span>
+                </div>` : `<div class="timeline-content">
                     <div class="timeline-stats">
                         ${stats.map(stat => `<div class="timeline-stat"><b>${escapeHtml(stat.label)}</b><span>${escapeHtml(stat.value)}</span></div>`).join("")}
                     </div>
                     <div class="timeline-track">${bands}${ticks}</div>
                     <div class="timeline-grid">
-                        <div class="timeline-events">${eventRows}</div>
+                        <div class="timeline-events">${eventRows || "这份日志没有可显示的敌方成功施法。"}</div>
                     </div>
-                </div>
+                </div>`}
             </div>`;
         panel.querySelectorAll("[data-timeline-mode]").forEach(button => {
             button.addEventListener("click", () => {
                 state.timelineDifficulty = button.dataset.timelineMode;
                 renderTimeline(boss);
             });
+        });
+        $("timelineSample")?.addEventListener("change", event => {
+            state.timelineKey = event.target.value;
+            renderTimeline(boss);
+            $("timelineSample")?.focus();
+        });
+        $("readTimeline")?.addEventListener("click", async event => {
+            const button = event.currentTarget;
+            const message = $("timelineMessage");
+            const signIn = $("timelineSignIn");
+            button.disabled = true;
+            message.textContent = "正在读取 WCL 施法记录…";
+            try {
+                const response = await fetch(`/api/raid-guide/timelines/${encodeURIComponent(timeline.reportID)}/${Number(timeline.fightID)}`);
+                if (response.status === 401) {
+                    const next = `${location.pathname}${location.search}#boss=${encodeURIComponent(boss.key)}`;
+                    signIn.href = `/login?next=${encodeURIComponent(next)}`;
+                    signIn.hidden = false;
+                    message.textContent = "";
+                    return;
+                }
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "读取 WCL 失败。");
+                Object.assign(timeline, data);
+                if (panel.contains(button)) renderTimeline(boss);
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
         });
         refreshWowhead();
     }
@@ -1230,6 +1335,7 @@
         }
         renderBossList();
         renderHero(boss);
+        renderArena(boss);
         renderEnergy(boss);
         renderPhases(boss);
         renderTimeline(boss);
@@ -1246,6 +1352,7 @@
         state.category = "all";
         state.reviewedOnly = false;
         state.timelineDifficulty = "heroic";
+        state.timelineKey = "";
         $("spellSearch").value = "";
         document.querySelectorAll("[data-category]").forEach(button => {
             button.classList.toggle("active", button.dataset.category === "all");
@@ -1284,10 +1391,24 @@
         const key = new URLSearchParams(location.hash.slice(1)).get('boss');
         if (key && byKey[key] && key !== state.bossKey) {
             selectBoss(key);
+        } else if (key && !byKey[key] && !guides[requestedVersion] && Object.values(guides).some(guide => guideHasBoss(guide, key))) {
+            location.reload();
         }
     });
 
     render();
+    if (version === "12.2") {
+        fetch("/boss_catalog.json").then(async response => {
+            if (!response.ok) return;
+            const {versions} = await response.json();
+            for (const raid of versions.find(item => item.version === version)?.raids || []) {
+                for (const entry of raid.bosses) {
+                    if (entry.timelineReferences && byKey[entry.key]) byKey[entry.key].timelines = entry.timelineReferences;
+                }
+            }
+            renderTimeline(byKey[state.bossKey]);
+        }).catch(() => {});
+    }
 })();
 </script>
 <script src="/frontend/core/home-button.js?v=1"></script><script src="/frontend/core/auth-dialog.js?v=1.4.0"></script><script src="/frontend/core/azeroth-shell.js?v=20261013-shared"></script></body>

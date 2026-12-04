@@ -9,6 +9,8 @@
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 520px at 12% -10%,#123255 0,transparent 62%),radial-gradient(700px 500px at 90% 10%,#17255455 0,transparent 65%),var(--bg);color:var(--ink);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
     a{color:#7dd3fc;text-decoration:none}button,input,select{font:inherit}.shell{max-width:1260px;margin:auto;padding:30px 22px 60px}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--line)}h1{margin:5px 0 0;font-size:30px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--cyan)}.muted{color:var(--muted)}.nav{display:flex;gap:8px;flex-wrap:wrap}.button,button{border:1px solid #63503e;border-radius:9px;padding:9px 13px;background:#20170e;color:var(--ink);cursor:pointer}.button:hover,button:hover{border-color:#93806a}.primary{border-color:#7c76dc;background:linear-gradient(115deg,#38bddd,#8b7ee8);color:#16110c;font-weight:800}.primary:hover{filter:brightness(1.08)}.primary:disabled{cursor:not-allowed;opacity:.45}.danger{border-color:#9f1239}.grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;margin-top:20px}.panel{border:1px solid var(--line);border-radius:14px;background:#0d1522e8;overflow:hidden}.panel-head{padding:16px 18px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:16px}.panel-body{padding:16px 18px}.controls{display:grid;grid-template-columns:1fr auto;gap:9px}input,select{min-width:0;border:1px solid #584736;border-radius:9px;background:#150f09;color:var(--ink);padding:9px 11px}.stack{display:grid;gap:9px}.report,.fight{width:100%;text-align:left;border-color:#4c3c2c;background:#1b130b;padding:12px}.report.active,.fight.active{border-color:#22d3ee;background:#281f16}.report strong,.fight strong{display:block}.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted)}.tag{padding:2px 6px;border:1px solid #524436;border-radius:999px}.tag.ok{border-color:#047857;color:#6ee7b7}.tag.no{border-color:#713f12;color:#fcd34d}.tag.kill{border-color:#166534;color:#86efac}.empty{padding:22px;border:1px dashed #524436;border-radius:10px;color:var(--muted);text-align:center}.fight-list{display:grid;gap:9px;max-height:520px;overflow:auto}.roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.player{padding:3px 7px;border-radius:7px;background:#251c13;border:1px solid #524436;font-size:11px}.DeathKnight{color:#c41e3a}.DemonHunter{color:#a330c9}.Druid{color:#ff7c0a}.Evoker{color:#33937f}.Hunter{color:#aad372}.Mage{color:#3fc7eb}.Monk{color:#00ff98}.Paladin{color:#f48cba}.Priest{color:#fff}.Rogue{color:#fff468}.Shaman{color:#0070dd}.Warlock{color:#8788ee}.Warrior{color:#c69b6d}.note{padding:12px 14px;border-left:3px solid #0891b2;background:#211a12;color:#b9e6f2}.error{color:#fda4af}.split{display:flex;justify-content:space-between;gap:12px;align-items:center}.hidden{display:none!important}.wait-screen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 480px at 50% 10%,#123255,transparent 66%),rgba(12,9,6,.97)}.wait-card{width:min(720px,100%);padding:30px;border:1px solid #695037;border-radius:20px;background:#1a140e;box-shadow:0 30px 90px #000b}.wait-title{display:flex;align-items:center;gap:16px}.spinner{width:44px;height:44px;flex:0 0 auto;border:4px solid #48321d;border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}.wait-title h2{margin:0;font-size:24px}.wait-title p{margin:3px 0 0}.wait-progress{height:10px;margin:24px 0 8px;border-radius:99px;overflow:hidden;background:#352618}.wait-progress i{display:block;height:100%;min-width:3%;background:linear-gradient(90deg,#0e7490,#8b7ee8);transition:width .45s}.wait-status{display:flex;justify-content:space-between;gap:16px;color:#ded5cb}.wait-log{display:grid;gap:7px;max-height:230px;margin-top:22px;overflow:auto}.wait-log div{padding:8px 10px;border-left:2px solid #5b432b;background:#241a0f;color:#bdae9d}.wait-log div.current{border-color:var(--cyan);color:#e4f9ff}.wait-actions{display:flex;justify-content:flex-end;margin-top:20px}@keyframes spin{to{transform:rotate(360deg)}}
     @media(max-width:860px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+    #reportInput{width:100%;resize:vertical;border:1px solid #584736;border-radius:9px;background:#150f09;color:var(--ink);padding:9px 11px;font:inherit}
+    #fightGuide{display:inline-block;margin-top:10px}
   </style>
   <style>.config-field{padding:12px;border:1px solid var(--line);border-radius:8px}.config-field[hidden]{display:none}.config-field input[type=checkbox]{min-width:auto}.config-field small{line-height:1.6}.config-field textarea{background:#150f09;color:var(--ink);border:1px solid #584736;border-radius:8px;padding:8px}#analysisConfig{margin-bottom:16px}#analysisConfig summary{cursor:pointer;margin-bottom:12px}.config-assignments summary{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:0!important}.config-assignments[open] summary{margin-bottom:10px!important}.config-group-list{display:grid;gap:8px;margin-top:10px}.config-group-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px;border:1px solid var(--line);border-radius:8px}.config-group-row[hidden]{display:none}.config-group-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.config-group-actions select{max-width:190px}.config-group-actions button{white-space:nowrap}@media(max-width:650px){.config-group-row{grid-template-columns:1fr}.config-group-actions select{max-width:none;flex:1}}</style>
 </head>
@@ -25,7 +27,12 @@
       <div class="panel-body stack">
         <label class="stack"><span class="muted">我的公会</span><select id="guildSelect" aria-label="选择公会"><option value="">正在读取公会…</option></select></label>
         <div class="controls"><input id="dateInput" type="date"><button id="loadReports" class="primary">获取数据</button></div>
-        <div class="controls"><input id="reportInput" placeholder="或粘贴 WCL Report 链接 / ID"><button id="openReport">读取</button></div>
+        <form id="reportEntry" class="stack">
+          <label class="stack">添加 WCL 日志<textarea id="reportInput" rows="2" spellcheck="false" placeholder="日志链接 / Report ID，每行一份" required></textarea></label>
+          <button type="submit">添加并读取</button>
+          <span id="reportEntryMessage" class="muted" role="status"></span>
+        </form>
+        <label id="pastedReports" class="stack hidden">切换已添加的日志<select id="reportPicker"></select></label>
         <div id="reportMessage" class="muted">尚未请求 WCL。</div>
         <div id="reportList" class="stack"></div>
       </div>
@@ -33,7 +40,7 @@
 
     <section class="stack">
       <article class="panel">
-        <div class="panel-head"><div class="split"><h2>2，选择本日 Pull</h2><span id="reportTitle" class="muted">未选择 report</span></div></div>
+        <div class="panel-head"><div class="split"><h2>2，选择本日 Pull</h2><span id="reportTitle" class="muted" aria-live="polite">未选择 report</span></div></div>
         <div class="panel-body">
           <div id="fightEmpty" class="empty">先从左侧选择一份 report。系统只保留时长 ≥ 20 秒且有 Encounter ID 的 Boss 战。</div>
           <div id="fightList" class="fight-list"></div>
@@ -44,6 +51,7 @@
         <div class="panel-head"><div class="split"><h2>3，生成当场结论</h2><button id="analyze" class="primary" disabled>分析所选 Fight</button></div></div>
         <div class="panel-body">
           <div id="statusText" class="note">等待选择一场可分析的 Pull。完成后会直接打开 Boss 专属单场报告。</div>
+          <a id="fightGuide" class="hidden">打开 12.2 团长手册 →</a>
           <details id="analysisConfig" class="hidden" open><summary>本场分析项目（取消勾选会跳过对应取证与计算）</summary><div id="configFields" class="stack"></div></details>
         </div>
       </article>
@@ -60,10 +68,13 @@
   </div>
 </section>
 <script src="/frontend/core/analysis-config.js?v=20261019-v150"></script>
+<script src="/frontend/core/wcl-report-links.js?v=1"></script>
 <script>
 (() => {
   const $=id=>document.getElementById(id);
-  const state={reports:[],report:null,fight:null,resultUrl:""};
+  const reportLinks = window.WclReportLinks;
+  const initial = reportLinks.fromSearch(new URLSearchParams(location.search));
+  const state = {reports: [], report: null, fight: null, entries: initial.entries, currentCode: "", request: null};
   const configForm=window.AnalysisConfigForm.create($("configFields"));
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const formatDuration=ms=>{const total=Math.max(0,Math.round(Number(ms||0)/1000));return `${Math.floor(total/60)}:${String(total%60).padStart(2,"0")}`};
@@ -107,32 +118,97 @@
       ${report.lastFight?`<div class="meta"><span class="tag ok">当日末场，${escapeHtml(report.lastFight.name)}，Fight ${report.lastFight.id}</span></div>`:""}
     </button>`).join(""):'<div class="empty">所选开荒日没有匹配的 Boss Pull；可换日期或直接输入 report ID。</div>';
     document.querySelectorAll("[data-report]").forEach(button=>button.addEventListener("click",()=>openReport(button.dataset.report)));
+    markActiveReport();
   }
 
-  async function openReport(code){
-    code=String(code||$("reportInput").value).trim();if(!code)return;
-    const match=code.match(/(?:warcraftlogs\.com)?\/reports\/([A-Za-z0-9]{16})/i)||code.match(/^([A-Za-z0-9]{16})$/);
-    if(!match){$("reportTitle").innerHTML='<span class="error">没有识别到有效的 WCL 报告编号。</span>';return}
-    code=match[1];
+  function markActiveReport() {
+    document.querySelectorAll("[data-report]").forEach(node =>
+      node.classList.toggle("active", node.dataset.report === state.currentCode));
+  }
+
+  function renderReportPicker() {
+    $("pastedReports").classList.toggle("hidden", !state.entries.length);
+    $("reportPicker").innerHTML = state.entries.map(({code, title}) =>
+      `<option value="${escapeHtml(code)}">${escapeHtml(title ? `${title}（${code}）` : code)}</option>`).join("");
+    $("reportPicker").value = state.currentCode;
+  }
+
+  function updateLocation(active) {
+    const params = reportLinks.searchParams(state.entries, active);
+    history.replaceState(null, "", `${location.pathname}?${params}`);
+  }
+
+  function addReports(event) {
+    event.preventDefault();
+    const links = reportLinks.parse($("reportInput").value);
+    if (!links.length) {
+      $("reportEntryMessage").textContent = "请输入有效的 WCL 链接或 16 位 Report ID。";
+      return;
+    }
+    for (const entry of links) {
+      const existing = state.entries.find(item => item.code === entry.code);
+      if (!existing) state.entries.push(entry);
+      else if (entry.fight) existing.fight = entry.fight;
+    }
+    $("reportInput").value = "";
+    $("reportEntryMessage").textContent = `已添加 ${state.entries.length} 份日志。`;
+    openReport(links[0].code);
+  }
+
+  async function openReport(code) {
+    if (!code) return;
+    let entry = state.entries.find(item => item.code === code);
+    if (!entry) {
+      entry = {code, fight: 0};
+      state.entries.push(entry);
+    }
+    const requestedID = entry.fight;
+    state.request?.abort();
+    const request = new AbortController();
+    state.request = request;
+    state.currentCode = code;
+    state.report = null;
+    state.fight = null;
+    renderReportPicker();
+    markActiveReport();
+    updateLocation(entry);
+    $("fightList").replaceChildren();
+    $("fightEmpty").classList.add("hidden");
+    $("fightGuide").classList.add("hidden");
+    $("analysisConfig").classList.add("hidden");
+    configForm.setSchema([], "");
+    $("analyze").disabled = true;
+    $("statusText").textContent = "正在读取所选日志。";
     $("reportTitle").textContent="正在读取阵容…";
     try{
-      const response=await fetch(`/api/single-fight/reports/${encodeURIComponent(code)}`,{cache:"no-store"});
+      const response=await fetch(`/api/single-fight/reports/${encodeURIComponent(code)}`,{cache:"no-store",signal:request.signal});
       if(!response.ok)throw new Error(await errorMessage(response));
-      state.report=await response.json();state.fight=null;
-      configForm.setSchema([], "");$("analysisConfig").classList.add("hidden");$("analyze").disabled=true;
+      const report = await response.json();
+      if (state.request !== request) return;
+      state.report = report;
+      entry.title = report.title;
+      renderReportPicker();
       if(state.report.guild){$("guildLabel").textContent=guildLabel(state.report.guild.id,state.report.guild.name)}
       if(!(state.report.raidNightDates||[]).includes($("dateInput").value) && state.report.raidNightDates?.length){
         $("dateInput").value=state.report.raidNightDates[state.report.raidNightDates.length-1];
       }
-      $("reportInput").value=code;$("reportTitle").textContent=state.report.title;
-      document.querySelectorAll("[data-report]").forEach(node=>node.classList.toggle("active",node.dataset.report===code));
+      $("reportTitle").textContent=state.report.title;
       renderFights();
       const sameDay=(state.report.fights||[]).filter(row=>row.raidNightDate===$("dateInput").value);
       const last=[...(sameDay.length?sameDay:state.report.fights||[])].sort((a,b)=>Number(a.absoluteStartTime||0)-Number(b.absoluteStartTime||0)).pop();
-      const requestedID=Number(new URLSearchParams(location.search).get('fight'));
       const requested=(state.report.fights||[]).find(row=>row.id===requestedID);
-      if(requested){$("dateInput").value=requested.raidNightDate;renderFights();selectFight(requested.id)}else if(last)selectFight(last.id);
-    }catch(error){$("reportTitle").innerHTML=`<span class="error">${escapeHtml(error.message)}</span>`}
+      if(requested){$("dateInput").value=requested.raidNightDate;renderFights();selectFight(requested.id)}
+      else if(last) selectFight(last.id);
+      else {
+        entry.fight = 0;
+        updateLocation(entry);
+        $("statusText").textContent = "这份日志没有符合条件的 Boss 战斗。";
+      }
+    }catch(error){
+      if (state.request !== request || error.name === "AbortError") return;
+      $("reportTitle").innerHTML=`<span class="error">${escapeHtml(error.message)}</span>`;
+      $("statusText").textContent = "可以重新读取或切换到另一份日志。";
+    }
   }
 
   function renderFights(){
@@ -141,7 +217,7 @@
     $("fightEmpty").classList.toggle("hidden",Boolean(rows.length));
     $("fightList").innerHTML=rows.map((fight,index)=>`<button class="fight" data-fight="${fight.id}">
       <div class="split"><strong>${escapeHtml(fight.analysisIdentity?.bossName||fight.name)}，Fight ${fight.id}</strong><span>${formatDuration(fight.durationMs)}</span></div>
-      <div class="meta"><span>${new Date(fight.absoluteStartTime).toLocaleTimeString("zh-CN",{hour12:false})}</span><span class="tag">${escapeHtml(fight.difficultyName)}</span>${fight.kill?'<span class="tag kill">击杀</span>':''}${fight.supported?'<span class="tag ok">可分析</span>':`<span class="tag no">规则未接入</span>`}${fight.id===lastId?'<span class="tag ok">本日最后一场</span>':''}</div>
+      <div class="meta"><span>${new Date(fight.absoluteStartTime).toLocaleTimeString("zh-CN",{hour12:false})}</span>${fight.analysisIdentity?.version ? `<span class="tag">${escapeHtml(fight.analysisIdentity.version)}</span>` : ""}<span class="tag">${escapeHtml(fight.difficultyName)}</span>${fight.kill?'<span class="tag kill">击杀</span>':''}${fight.supported?'<span class="tag ok">可分析</span>':`<span class="tag no">规则未接入</span>`}${fight.id===lastId?'<span class="tag ok">本日最后一场</span>':''}</div>
       <div class="roster">${(fight.roster||[]).map(player=>`<span class="player ${escapeHtml(player.class)}">${escapeHtml(player.name)}，${escapeHtml(player.spec)}</span>`).join("")}</div>
     </button>`).join("");
     document.querySelectorAll("[data-fight]").forEach(button=>button.addEventListener("click",()=>selectFight(Number(button.dataset.fight))));
@@ -152,6 +228,15 @@
     document.querySelectorAll("[data-fight]").forEach(node=>node.classList.toggle("active",Number(node.dataset.fight)===Number(id)));
     $("analyze").disabled=!state.fight?.supported;
     const identity=state.fight?.analysisIdentity||{};
+    const guide = $("fightGuide");
+    const hasGuide = identity.version === "12.2" && Boolean(identity.bossKey);
+    guide.classList.toggle("hidden", !hasGuide);
+    if (hasGuide) guide.href = `/raid-guide?version=12.2#boss=${encodeURIComponent(identity.bossKey)}`;
+    const entry = state.entries.find(item => item.code === state.currentCode);
+    if (entry && state.fight) {
+      entry.fight = state.fight.id;
+      updateLocation(entry);
+    }
     const schema=state.fight?.configSchema||[];
     configForm.setSchema(schema,[identity.version,identity.raidKey,identity.bossKey,state.report?.code,id].join('/'),state.fight?.roster||[]);
     $("analysisConfig").classList.toggle("hidden",!state.fight?.supported||!schema.length);
@@ -188,10 +273,10 @@
   }
 
   $("guildSelect").addEventListener("change",event=>{const option=event.target.selectedOptions[0];$("guildLabel").textContent=option?option.textContent:guildLabel(event.target.value)});
-  $("loadReports").addEventListener("click",loadReports);$("openReport").addEventListener("click",()=>openReport());$("analyze").addEventListener("click",analyze);$("closeWait").addEventListener("click",closeWait);
+  $("loadReports").addEventListener("click",loadReports);$("reportEntry").addEventListener("submit",addReports);$("analyze").addEventListener("click",analyze);$("closeWait").addEventListener("click",closeWait);
+  $("reportPicker").addEventListener("change", event => openReport(event.target.value));
   loadConfig().catch(error=>$("reportMessage").innerHTML=`<span class="error">${escapeHtml(error.message)}</span>`);
-  const requestedReport=new URLSearchParams(location.search).get('report');
-  if(requestedReport){$("reportInput").value=requestedReport;openReport(requestedReport)}
+  if (initial.active) openReport(initial.active.code);
 })();
 </script>
 <script src="/frontend/core/home-button.js?v=1"></script><script src="/frontend/core/azeroth-shell.js?v=20261013-shared"></script></body>

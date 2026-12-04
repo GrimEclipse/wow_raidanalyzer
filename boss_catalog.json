@@ -819,6 +819,577 @@
         }
       ]
     },
-    {"version": "12.2", "raids": []}
+    {
+      "version": "12.2",
+      "raids": [
+        {
+          "key": "worldcore",
+          "name": "世界之核",
+          "englishName": "The Worldcore",
+          "externalKey": "wow.worldcore",
+          "journalId": 3051,
+          "bosses": [
+            {
+              "key": "azhemoth",
+              "order": 1,
+              "name": "艾泽巨兽",
+              "englishName": "Azhemoth",
+              "externalKey": "wow.worldcore,01.azhemoth",
+              "journalId": 3540,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/azhemoth/ort-v106.jpg",
+              "previewIcon": "assets/raids/worldcore/azhemoth/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-v106",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/azhemoth/ort-v106.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 106,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/01.azhemoth-ort-v106.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5275.985,
+                    "y": 1745.53,
+                    "yaw": 180,
+                    "height": 106
+                  }
+                }
+              ],
+              "encounterIds": [
+                3540,
+                53540
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "26GPx4n7ChL9K8Tp",
+                    "fightID": 12,
+                    "ptr": true
+                  },
+                  {
+                    "reportID": "LBZwnQhrHPVt9Rvx",
+                    "fightID": 11,
+                    "ptr": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "kethrezar",
+              "order": 2,
+              "name": "凯瑟雷扎尔，湮灭之握",
+              "englishName": "Keth'rezar, Oblivion's Grasp",
+              "externalKey": "wow.worldcore,02.kethrezar",
+              "journalId": 3541,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/kethrezar/ort-arena-v147.jpg",
+              "previewIcon": "assets/raids/worldcore/kethrezar/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-arena-v147",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/kethrezar/ort-arena-v147.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 147,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/02.kethrezar-ort-arena-v147.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5897.354,
+                    "y": 1215.373,
+                    "yaw": 120,
+                    "height": 147
+                  }
+                },
+                {
+                  "key": "ort-flipped-v147",
+                  "label": "反向俯视图",
+                  "path": "assets/raids/worldcore/kethrezar/ort-flipped-v147.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 147,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/02.kethrezar-ort-flipped-v147.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5897.354,
+                    "y": 1215.373,
+                    "yaw": -60,
+                    "height": 147
+                  }
+                },
+                {
+                  "key": "ort-side-v163",
+                  "label": "侧视图",
+                  "path": "assets/raids/worldcore/kethrezar/ort-side-v163.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 163,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/02.kethrezar-ort-side-v163.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5897.354,
+                    "y": 1215.373,
+                    "yaw": -150,
+                    "height": 163
+                  }
+                }
+              ],
+              "encounterIds": [
+                3541,
+                53541
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "gwC2FmJhqNPcxWQV",
+                    "fightID": 19,
+                    "ptr": true
+                  },
+                  {
+                    "reportID": "yKRbV4hq32zWZdXF",
+                    "fightID": 22,
+                    "ptr": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "eccutus",
+              "order": 3,
+              "name": "熔炉守望者埃库图斯",
+              "englishName": "Forgewatcher Eccutus",
+              "externalKey": "wow.worldcore,03.eccutus",
+              "journalId": 3542,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/eccutus/ort-v126.jpg",
+              "previewIcon": "assets/raids/worldcore/eccutus/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-v126",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/eccutus/ort-v126.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 126,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/03.eccutus-ort-v126.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -6241.357,
+                    "y": 771.389,
+                    "yaw": 180,
+                    "height": 126
+                  }
+                }
+              ],
+              "encounterIds": [
+                3542,
+                53542
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "gwC2FmJhqNPcxWQV",
+                    "fightID": 25,
+                    "ptr": true
+                  },
+                  {
+                    "reportID": "yKRbV4hq32zWZdXF",
+                    "fightID": 26,
+                    "ptr": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "vixilath",
+              "order": 4,
+              "name": "维希拉斯",
+              "englishName": "Vixilath",
+              "externalKey": "wow.worldcore,04.vixilath",
+              "journalId": 3543,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/vixilath/ort-v142.jpg",
+              "previewIcon": "assets/raids/worldcore/vixilath/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-v142",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/vixilath/ort-v142.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 142,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/04.vixilath-ort-v142.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5934.418,
+                    "y": 771.048,
+                    "yaw": -90.091,
+                    "height": 142
+                  }
+                }
+              ],
+              "encounterIds": [
+                3543,
+                53543
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "D6t7fTPpK2YLHB8V",
+                    "fightID": 18,
+                    "ptr": true
+                  },
+                  {
+                    "reportID": "FQPdhJWtV16DHjX3",
+                    "fightID": 39,
+                    "ptr": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "oracle",
+              "order": 5,
+              "name": "神谕者",
+              "englishName": "The Oracle",
+              "externalKey": "wow.worldcore,06.oracle",
+              "journalId": 3544,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/oracle/ort-v84.jpg",
+              "previewIcon": "assets/raids/worldcore/oracle/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-v84",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/oracle/ort-v84.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 84,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/06.oracle-ort-v84.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5640.8,
+                    "y": 658.388,
+                    "yaw": -90.267,
+                    "height": 84
+                  }
+                }
+              ],
+              "encounterIds": [
+                3544,
+                53544
+              ]
+            },
+            {
+              "key": "gemellus",
+              "order": 6,
+              "name": "至尊吉美尔鲁斯",
+              "englishName": "Gemellus Prime",
+              "externalKey": "wow.worldcore,05.gemellus",
+              "journalId": 3545,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/gemellus/ort-v84.jpg",
+              "previewIcon": "assets/raids/worldcore/gemellus/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-v84",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/gemellus/ort-v84.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 84,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/05.gemellus-ort-v84.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5640.644,
+                    "y": 882.986,
+                    "yaw": 90,
+                    "height": 84
+                  }
+                }
+              ],
+              "encounterIds": [
+                3545,
+                53545
+              ]
+            },
+            {
+              "key": "archaedas",
+              "order": 7,
+              "name": "阿扎达斯的回响",
+              "englishName": "Echo of Archaedas",
+              "externalKey": "wow.worldcore,07.archaedas",
+              "journalId": 3546,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/archaedas/ort-arena-v125.jpg",
+              "previewIcon": "assets/raids/worldcore/archaedas/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-arena-v125",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/archaedas/ort-arena-v125.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 125,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/07.archaedas-ort-arena-v125.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5640.567,
+                    "y": 770.612,
+                    "yaw": 61.121,
+                    "height": 125
+                  }
+                },
+                {
+                  "key": "ort-full-v102",
+                  "label": "侧厅",
+                  "path": "assets/raids/worldcore/archaedas/ort-full-v102.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 102,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/07.archaedas-ort-full-v102.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5641.188,
+                    "y": 770.966,
+                    "yaw": -0.037,
+                    "height": 102
+                  }
+                },
+                {
+                  "key": "ort-center-v43",
+                  "label": "侧厅中央",
+                  "path": "assets/raids/worldcore/archaedas/ort-center-v43.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 43,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/07.archaedas-ort-center-v43.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5641.188,
+                    "y": 770.966,
+                    "yaw": -0.037,
+                    "height": 43
+                  }
+                }
+              ],
+              "encounterIds": [
+                3546,
+                53546
+              ]
+            },
+            {
+              "key": "xalatath",
+              "order": 8,
+              "name": "萨拉塔斯",
+              "englishName": "Xal'atath",
+              "externalKey": "wow.worldcore,08.xalatath",
+              "journalId": 3547,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/worldcore/xalatath/ort-full-v190.jpg",
+              "previewIcon": "assets/raids/worldcore/xalatath/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-full-v190",
+                  "label": "首领场地",
+                  "path": "assets/raids/worldcore/xalatath/ort-full-v190.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 190,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/08.xalatath-ort-full-v190.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5781.976,
+                    "y": 383.31,
+                    "yaw": 69.913,
+                    "height": 190
+                  }
+                },
+                {
+                  "key": "ort-flipped-v190",
+                  "label": "反向俯视图",
+                  "path": "assets/raids/worldcore/xalatath/ort-flipped-v190.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 190,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/08.xalatath-ort-flipped-v190.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5781.976,
+                    "y": 383.31,
+                    "yaw": -110.1,
+                    "height": 190
+                  }
+                },
+                {
+                  "key": "ort-platform-v131",
+                  "label": "平台",
+                  "path": "assets/raids/worldcore/xalatath/ort-platform-v131.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 131,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/08.xalatath-ort-platform-v131.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5773.998,
+                    "y": 405.041,
+                    "yaw": 70.1,
+                    "height": 131
+                  }
+                },
+                {
+                  "key": "ort-fullvoid-v242",
+                  "label": "日蚀场地",
+                  "path": "assets/raids/worldcore/xalatath/ort-fullvoid-v242.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 242,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/08.xalatath-ort-fullvoid-v242.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5773.74,
+                    "y": 404.261,
+                    "yaw": 69.667,
+                    "height": 242
+                  }
+                },
+                {
+                  "key": "ort-void-v130",
+                  "label": "日蚀平台",
+                  "path": "assets/raids/worldcore/xalatath/ort-void-v130.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 130,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.worldcore/map/08.xalatath-ort-void-v130.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3051,
+                    "x": -5773.74,
+                    "y": 404.261,
+                    "yaw": 69.667,
+                    "height": 130
+                  }
+                }
+              ],
+              "encounterIds": [
+                3547,
+                53547
+              ]
+            }
+          ],
+          "wclZones": {
+            "live": 59,
+            "ptr": 60
+          }
+        },
+        {
+          "key": "gearhold",
+          "name": "齿轮堡",
+          "englishName": "The Gearhold",
+          "externalKey": "wow.gearhold",
+          "journalId": 3086,
+          "bosses": [
+            {
+              "key": "noctinaxx",
+              "order": 1,
+              "name": "诺克提纳克斯",
+              "englishName": "Noctinaxx",
+              "externalKey": "wow.gearhold,01.noctinaxx",
+              "journalId": 3549,
+              "supported": false,
+              "disabledReason": "已提供 12.2 团长手册，专项机制分析待实战验证。",
+              "leaderGuide": true,
+              "previewImage": "assets/raids/gearhold/noctinaxx/ort-v125.jpg",
+              "previewIcon": "assets/raids/gearhold/noctinaxx/icon.jpg",
+              "arenaAssets": [
+                {
+                  "key": "ort-v125",
+                  "label": "首领场地",
+                  "path": "assets/raids/gearhold/noctinaxx/ort-v125.jpg",
+                  "width": 2448,
+                  "height": 1371,
+                  "yards": 125,
+                  "sourceUrl": "https://cdn.raidplan.io/raid/wow.gearhold/map/01.noctinaxx-ort-v125.jpg",
+                  "raidPlanWorld": {
+                    "mapId": 3086,
+                    "x": 1194.999,
+                    "y": -1074.967,
+                    "yaw": 0,
+                    "height": 125
+                  }
+                }
+              ],
+              "encounterIds": [
+                3549,
+                53549
+              ]
+            }
+          ],
+          "wclZones": {
+            "live": 61,
+            "ptr": 62
+          }
+        }
+      ],
+      "dungeons": [
+        {
+          "name": "斯雷加坚守之地",
+          "journalId": 3062,
+          "journalUrl": "https://exwind.net/zhCN/journal/3062/"
+        },
+        {
+          "name": "魔导师平台",
+          "journalId": 2811,
+          "journalUrl": "https://exwind.net/zhCN/journal/2811/"
+        },
+        {
+          "name": "迈萨拉洞窟",
+          "journalId": 2874,
+          "journalUrl": "https://exwind.net/zhCN/journal/2874/"
+        },
+        {
+          "name": "地渊孢林",
+          "journalId": 1841,
+          "journalUrl": "https://exwind.net/zhCN/journal/1841/"
+        },
+        {
+          "name": "赤红深渊",
+          "journalId": 2284,
+          "journalUrl": "https://exwind.net/zhCN/journal/2284/"
+        },
+        {
+          "name": "钢铁码头",
+          "journalId": 1195,
+          "journalUrl": "https://exwind.net/zhCN/journal/1195/"
+        },
+        {
+          "name": "巨石之核",
+          "journalId": 725,
+          "journalUrl": "https://exwind.net/zhCN/journal/725/"
+        },
+        {
+          "name": "奥达曼：提尔的遗产",
+          "journalId": 2451,
+          "journalUrl": "https://exwind.net/zhCN/journal/2451/"
+        }
+      ]
+    }
   ]
 }
