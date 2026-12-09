@@ -1,8 +1,90 @@
 // PTR mechanics from Exwind; arena artwork and scale from RaidPlan.io.
 window.RAID_GUIDE_12_2 = {
   "version": "12.2",
-  "build": "71269",
+  "build": "71330",
   "raids": [{"key": "worldcore", "nameZh": "世界之核"}, {"key": "gearhold", "nameZh": "齿轮堡"}],
+  "journalBuildUrl": "https://wago.tools/db2/JournalEncounterSection?build=12.2.0.71330",
+  "dungeonPatch": {
+    "sourceUrl": "https://exwind.net/zhCN/post/patch/253/",
+    "dungeons": [
+      {
+        "name": "斯雷加坚守之地",
+        "journalUrl": "https://exwind.net/zhCN/journal/3062/",
+        "changes": [
+          [
+            "深痕工头",
+            "碎地滚袭影响范围从 4 码扩大到 6 码。先分配两名工头的压血和收尾。苏尔克先死，劈崖者会持续炸队。劈崖者先死，苏尔克会引发地震并抛石，躲开落点。"
+          ],
+          [
+            "莫诺克",
+            "共振回响改为火焰伤害。强化钟乳石每 5.2 秒给首领一层护盾，护盾持续时间改为永久，尽早处理给盾的钟乳石。"
+          ],
+          [
+            "斯滕瓦格",
+            "穿刺每跳伤害翻倍，持续时间由 5 秒延长到 8 秒。治疗提前照顾被钉墙的人。"
+          ]
+        ]
+      },
+      {
+        "name": "巨石之核",
+        "journalUrl": "https://exwind.net/zhCN/journal/725/",
+        "changes": [
+          [
+            "限时",
+            "基础限时从 30 分钟延长到 33 分钟。"
+          ],
+          [
+            "克伯鲁斯",
+            "岩石冲击、扫尾伤害各降约 17%，震地的客户端伤害数值降约 22%。"
+          ],
+          [
+            "岩皮",
+            "水晶爆裂最多点 2 人，原为 3 人。"
+          ],
+          [
+            "欧泽鲁克",
+            "源质重拳每次普攻叠加的物理增伤从 100% 改为 60%。仍按五刀循环叫坦克减伤。"
+          ]
+        ]
+      },
+      {
+        "name": "迈萨拉洞窟",
+        "journalUrl": "https://exwind.net/zhCN/journal/2874/",
+        "changes": [
+          [
+            "姆罗金和内克拉克斯",
+            "腐肉飞扑从 4.5 秒读条延长到 6 秒，留足时间把冲锋引到被冻结的玩家。弹幕射击移除了私人光环标记。"
+          ],
+          [
+            "幽影缚影者",
+            "缩小的伤害降低 25%。被缩小的人仍然要让开正常体型的队友。"
+          ]
+        ]
+      },
+      {
+        "name": "钢铁码头",
+        "journalUrl": "https://exwind.net/zhCN/journal/1195/",
+        "changes": [
+          [
+            "限时",
+            "基础限时从 30 分钟延长到 32 分钟。"
+          ],
+          [
+            "恐轨押运员",
+            "血红之球的护盾由施法者最大生命值的 15% 降到 7%。先打盾再接打断。"
+          ],
+          [
+            "奥舍尔",
+            "饥饿的狼每次近战回复从 5% 降到 2%，伤害仍会叠高。"
+          ],
+          [
+            "小怪",
+            "凶蛮战斗大师的剑刃风暴伤害提高 25%，野蛮挥砍降低 20%。爆破技师的投掷炸弹持续 6 秒，原为 10 秒。"
+          ]
+        ]
+      }
+    ]
+  },
   "bosses": [
     {
       "key": "azhemoth",
@@ -39,7 +121,7 @@ window.RAID_GUIDE_12_2 = {
         {"spellID": 1310268, "nameZh": "碎裂大地", "wowheadUrl": "https://www.wowhead.com/cn/spell=1310268", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1310265, "nameZh": "裂地践踏", "wowheadUrl": "https://www.wowhead.com/cn/spell=1310265", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1308615, "nameZh": "水晶反弹", "wowheadUrl": "https://www.wowhead.com/cn/spell=1308615", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1313406, "nameZh": "打坦克", "wowheadUrl": "https://www.wowhead.com/cn/spell=1313406", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1313406, "nameZh": "碎骨重击", "wowheadUrl": "https://www.wowhead.com/cn/spell=1313406", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Bonecrumble Slam"},
         {"spellID": 1309281, "nameZh": "晶化外壳", "wowheadUrl": "https://www.wowhead.com/cn/spell=1309281", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1309209, "nameZh": "共鸣羁绊", "wowheadUrl": "https://www.wowhead.com/cn/spell=1309209", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1309212, "nameZh": "增幅共鸣", "wowheadUrl": "https://www.wowhead.com/cn/spell=1309212", "categories": ["journalOnly"], "reviewStatus": "draft"},
@@ -105,9 +187,9 @@ window.RAID_GUIDE_12_2 = {
         {"label": "锻造", "title": "熔炉充能", "trigger": "首领回熔炉", "goal": "提前分配光束拦截，剩余人打首领，出来继续清矩阵。", "spellIDs": [1321646, 1323851]}
       ],
       "mechanics": [
-        {"title": "用武器拆泰坦矩阵", "spellIDs": [1323408, 1334330, 1321081, 1325999, 1319247], "summary": "利刃点名把路线对准要清的矩阵，驱散前先确认诱饵位置。圣光箭点名把弹射路线错开队友。", "priority": "high", "important": true, "leaderDetails": ["坦克正面也能拆矩阵，用之前先报，团不要站正面。"], "mythicNotes": ["矩阵解掉后看外飞再回收的星辰弹片。安排人压住核心，避免碎片归位后矩阵重组。"], "alerts": ["坦克预警", "控制/打断预警"], "wipePoints": ["过早驱散或点名站错，武器会打进团里，矩阵还留着。"]},
-        {"title": "清场力场", "spellIDs": [1319070, 1319071, 1330931], "summary": "清场前优先拆力场范围里的矩阵，剩余冲击叫治疗技能。", "priority": "high", "important": true, "leaderDetails": ["还要穿力场的人先拉开，别一起撞。"], "mythicNotes": ["穿越会伤到周围 8 码的人，矩阵炸完还要处理弹片。"], "alerts": ["治疗预警"], "wipePoints": ["多个矩阵一起爆，会叠长时间团伤。"]},
-        {"title": "熔炉拦光束", "spellIDs": [1321646, 1323851], "summary": "分人把通往熔炉的能量线接住，分批换人。", "priority": "high", "important": true, "leaderDetails": ["首领锻造期间留输出打本体。拦线会叠持续伤害，别一人把几条线全接了。"], "alerts": ["伤害输出预警"]}
+        {"title": "用武器拆泰坦矩阵", "spellIDs": [1323408, 1334330, 1321081, 1325999, 1319247, 1334301], "summary": "利刃点名把路线对准要清的矩阵，驱散前先确认诱饵位置。圣光箭点名把弹射路线错开队友。", "priority": "high", "important": true, "leaderDetails": ["坦克正面也能拆矩阵，用之前先报，团不要站正面。", "场上的矩阵越多，首领减伤越高。优先拆卡住走位的矩阵，再交本体爆发。"], "mythicNotes": ["此前手册列出矩阵拆除后的星辰弹片和矩阵重组。71330 的矩阵条目换成了矩阵护甲，弹片保留为待团测复核的记录。"], "alerts": ["坦克预警", "控制/打断预警"], "wipePoints": ["过早驱散或点名站错，武器会打进团里，矩阵还留着。"]},
+        {"title": "清场力场", "spellIDs": [1319070, 1319071, 1330931, 1319227], "summary": "清场前优先拆力场范围里的矩阵，剩余冲击叫治疗技能。", "priority": "high", "important": true, "leaderDetails": ["还要穿力场的人先拉开，别一起撞。", "封锁力场会扫过房间，踩中会受到持续伤害并减速。过场前先看走位线。", "史诗穿越清场力场时要与队友拉开 8 码，避免连带伤害。"], "alerts": ["治疗预警"], "wipePoints": ["多个矩阵一起爆，会叠长时间团伤。"]},
+        {"title": "熔炉拦光束", "spellIDs": [1321646, 1323851], "summary": "分人把通往熔炉的能量线接住，分批换人。", "priority": "high", "important": true, "leaderDetails": ["光束到熔炉会让首领更快锻出下一把武器。拦线会叠持续伤害，分批换人，其他人打本体。"], "alerts": ["伤害输出预警"]}
       ],
       "summary": "每轮先看泰坦矩阵在哪里，再用点名、武器或坦克锥形清场。首领进熔炉时，再分人拦截能量光束和打本体。",
       "order": 3,
@@ -122,19 +204,23 @@ window.RAID_GUIDE_12_2 = {
       "reviewStatus": "draft",
       "timelines": {},
       "spells": [
-        {"spellID": 1323408, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1323408", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1323408, "nameZh": "泰坦矩阵", "wowheadUrl": "https://www.wowhead.com/cn/spell=1323408", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Titanic Matrices"},
         {"spellID": 1330931, "nameZh": "星辰弹片", "wowheadUrl": "https://www.wowhead.com/cn/spell=1330931", "categories": ["journalOnly"], "reviewStatus": "draft", "tags": ["史诗"]},
-        {"spellID": 1334330, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1334330", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1321081, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1321081", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1334330, "nameZh": "利刃锁定", "wowheadUrl": "https://www.wowhead.com/cn/spell=1334330", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Alignment Blade"},
+        {"spellID": 1321081, "nameZh": "圣光箭", "wowheadUrl": "https://www.wowhead.com/cn/spell=1321081", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Constellating Arrow"},
         {"spellID": 1325999, "nameZh": "北极星法杖", "wowheadUrl": "https://www.wowhead.com/cn/spell=1325999", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1321646, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1321646", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1323851, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1323851", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1319070, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319070", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1319071, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319071", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1321646, "nameZh": "锻造指令", "wowheadUrl": "https://www.wowhead.com/cn/spell=1321646", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Protocol: Forge Order"},
+        {"spellID": 1323851, "nameZh": "能量光束", "wowheadUrl": "https://www.wowhead.com/cn/spell=1323851", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Energy Beam"},
+        {"spellID": 1319070, "nameZh": "清场力场", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319070", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Lens Flare"},
+        {"spellID": 1319071, "nameZh": "矩阵引爆", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319071", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Matrix Detonation"},
         {"spellID": 1319247, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319247", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1318610, "nameZh": "秩序武器", "wowheadUrl": "https://www.wowhead.com/cn/spell=1318610", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1331633, "nameZh": "全息冲击", "wowheadUrl": "https://www.wowhead.com/cn/spell=1331633", "categories": ["journalOnly"], "reviewStatus": "draft"}
+        {"spellID": 1331633, "nameZh": "全息冲击", "wowheadUrl": "https://www.wowhead.com/cn/spell=1331633", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1334301, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334301", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "矩阵护甲", "nameEn": "Matrix Armor"},
+        {"spellID": 1334303, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334303", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "矩阵护甲", "nameEn": "Matrix Armor"},
+        {"spellID": 1319227, "wowheadUrl": "https://www.wowhead.com/cn/spell=1319227", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "封锁力场", "nameEn": "Containment Field"}
       ],
+      "patchNote": "泰坦矩阵会给首领叠减伤。新手册列出封锁力场，熔炉光束会加快下一把武器的锻造。",
     },
     {
       "key": "vixilath",
@@ -196,9 +282,10 @@ window.RAID_GUIDE_12_2 = {
         {"label": "P2", "title": "荒芜袭来", "trigger": "首领进入第二阶段", "goal": "继续管裂隙与幻影，躲荒芜光束，进心智碎裂分摊后尽快离开迷雾。", "spellIDs": [1319578, 1319370, 1319410]}
       ],
       "mechanics": [
-        {"title": "裂隙、幻影与影魔", "spellIDs": [1318075, 1318111, 1317648, 1318040, 1326654, 1333974, 1333951], "summary": "排人站裂隙把它压小。吞噬幻影分好打断，影魔点名跑开，同时给它的路径让开裂隙。", "priority": "high", "important": true, "leaderDetails": ["多只幻影同一时间解除引导会一起爆，治疗提前看打断节奏。"], "heroicNotes": ["幻影爆裂会叠加，治疗技能尽量错开覆盖。"], "mythicNotes": ["站裂隙会叠可驱散的裂隙腐蚀，影魔碰到裂隙后可以远距离吞噬。"], "alerts": ["控制/打断预警"], "wipePoints": ["漏压裂隙养出黑洞，或让影魔经过裂隙。"]},
-        {"title": "两种未来视界", "spellIDs": [1319530, 1317550, 1317592, 1320608, 1321085, 1322765, 1334198], "summary": "图拉扬面朝外，战斗法师排打断。阿拉托尔视界优先挡住孤独具现，别让它撞进首领。", "priority": "high", "important": true, "leaderDetails": ["两场都看幻象能量，接近满能量时收尾优先。"], "heroicNotes": ["图拉扬的圣光之锤放远，坦克带敌人离开回血区。"], "mythicNotes": ["安排踩怨恨之火的人，火熄前注意个人易伤，别全留到最后。"], "alerts": ["伤害输出预警", "控制/打断预警"], "wipePoints": ["放任孤独具现到达阿拉托尔，会造成群伤和长时间昏迷。"]},
-        {"title": "荒芜光束和全团分摊", "spellIDs": [1319578, 1319370, 1319387, 1319410], "summary": "提前标集合点。心智碎裂点名带过去，全团进分摊，结算就从迷雾里出来。", "priority": "high", "important": true, "leaderDetails": ["标点避开下次光束正面，坦克留人在近战范围。"], "alerts": ["治疗预警"], "wipePoints": ["没进分摊的人会被恐惧，分完没走的人会被沉默。"]}
+        {"title": "裂隙、幻影与影魔", "spellIDs": [1318075, 1318111, 1317648, 1318040, 1326654, 1333951], "summary": "排人站裂隙把它压小。吞噬幻影分好打断，影魔点名跑开，同时给它的路径让开裂隙。", "priority": "high", "important": true, "leaderDetails": ["多只幻影同一时间解除引导会一起爆，治疗提前看打断节奏。"], "heroicNotes": ["幻影爆裂会叠加，治疗技能尽量错开覆盖。"], "mythicNotes": ["选好影魔风筝路线。影魔碰到裂隙后可以远距离吞噬。"], "alerts": ["控制/打断预警"], "wipePoints": ["漏压裂隙养出黑洞，或让影魔经过裂隙。"]},
+        {"title": "暗影点名与移除击退", "spellIDs": [1335113, 1335124], "summary": "暗影点名会持续掉血并减速。移除会在目标周围造成暗影伤害和击退，先离开人群再处理。", "priority": "high", "important": true, "alerts": ["治疗预警"]},
+        {"title": "两种未来视界", "spellIDs": [1319530, 1317550, 1317592, 1320608, 1321085, 1322765, 1334198, 1335084], "summary": "图拉扬面朝外，战斗法师排打断。阿拉托尔视界优先挡住孤独具现，别让它撞进首领。", "priority": "high", "important": true, "leaderDetails": ["两场都看幻象能量，接近满能量时收尾优先。", "阿拉托尔视界躲好愤怒之剑的波浪，连续吃波会叠持续伤害。"], "heroicNotes": ["图拉扬的圣光之锤放远，坦克带敌人离开回血区。"], "mythicNotes": ["安排踩怨恨之火的人，火熄前注意个人易伤，别全留到最后。"], "alerts": ["伤害输出预警", "控制/打断预警"], "wipePoints": ["放任孤独具现到达阿拉托尔，会造成群伤和长时间昏迷。"]},
+        {"title": "荒芜光束和全团分摊", "spellIDs": [1319578, 1319370, 1319387, 1319410], "summary": "提前标集合点。心智碎裂点名带过去，全团进分摊，结算就从迷雾里出来。", "priority": "high", "important": true, "leaderDetails": ["标点避开下次光束正面，坦克留人在近战范围。"], "alerts": ["治疗预警"], "wipePoints": ["漏接心智碎裂分摊的人会被迷惑，分完还站在迷雾里的人会被沉默。"]}
       ],
       "summary": "外场排裂隙轮换和幻影打断，两次未来视界都要赶在幻象满能量前处理掉。回到外场后，所有人知道心智碎裂在哪集合。",
       "order": 5,
@@ -215,7 +302,6 @@ window.RAID_GUIDE_12_2 = {
       "spells": [
         {"spellID": 1318075, "nameZh": "裂隙撕裂", "wowheadUrl": "https://www.wowhead.com/cn/spell=1318075", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1318111, "nameZh": "黑洞", "wowheadUrl": "https://www.wowhead.com/cn/spell=1318111", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1333974, "nameZh": "裂隙腐蚀", "wowheadUrl": "https://www.wowhead.com/cn/spell=1333974", "categories": ["journalOnly"], "reviewStatus": "draft", "tags": ["史诗"]},
         {"spellID": 1317648, "nameZh": "吞噬灵魂", "wowheadUrl": "https://www.wowhead.com/cn/spell=1317648", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1318040, "nameZh": "幻影爆裂", "wowheadUrl": "https://www.wowhead.com/cn/spell=1318040", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1326654, "nameZh": "锁定", "wowheadUrl": "https://www.wowhead.com/cn/spell=1326654", "categories": ["journalOnly"], "reviewStatus": "draft"},
@@ -234,7 +320,6 @@ window.RAID_GUIDE_12_2 = {
         {"spellID": 1317592, "nameZh": "圣光之锤", "wowheadUrl": "https://www.wowhead.com/cn/spell=1317592", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1322765, "nameZh": "未来具现", "wowheadUrl": "https://www.wowhead.com/cn/spell=1322765", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1317550, "nameZh": "盲目之光", "wowheadUrl": "https://www.wowhead.com/cn/spell=1317550", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1317567, "nameZh": "指挥官的鼓舞", "wowheadUrl": "https://www.wowhead.com/cn/spell=1317567", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1317555, "nameZh": "炽热跃击", "wowheadUrl": "https://www.wowhead.com/cn/spell=1317555", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1332539, "nameZh": "光之力弹幕", "wowheadUrl": "https://www.wowhead.com/cn/spell=1332539", "categories": ["journalOnly"], "reviewStatus": "draft", "tags": ["史诗"]},
         {"spellID": 1322725, "nameZh": "狂热打击", "wowheadUrl": "https://www.wowhead.com/cn/spell=1322725", "categories": ["journalOnly"], "reviewStatus": "draft", "tags": ["史诗"]},
@@ -247,8 +332,12 @@ window.RAID_GUIDE_12_2 = {
         {"spellID": 1319578, "nameZh": "荒芜光束", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319578", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1319370, "nameZh": "心智碎裂攻势", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319370", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1319387, "nameZh": "心智碎裂", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319387", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1319410, "nameZh": "虚空迷雾", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319410", "categories": ["journalOnly"], "reviewStatus": "draft"}
+        {"spellID": 1319410, "nameZh": "虚空迷雾", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319410", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1335113, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335113", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Umbral Collapse"},
+        {"spellID": 1335124, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335124", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Umbral Expulsion"},
+        {"spellID": 1335084, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335084", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Commander's Might"}
       ],
+      "patchNote": "补入暗影减速和移除击退。心智碎裂漏接后的控制现在写为迷惑，阿拉托尔的波浪还会留下可叠加的持续伤害。",
     },
     {
       "key": "gemellus",
@@ -308,7 +397,8 @@ window.RAID_GUIDE_12_2 = {
         {"label": "P2", "title": "全蚀", "trigger": "回响重组", "goal": "按组接腐化之块，分开晦暗宇宙点名，看清暗影星座连线。", "spellIDs": [1318047, 1323561, 1330971]}
       ],
       "mechanics": [
-        {"title": "禁闭连线和守卫共鸣", "spellIDs": [1321568, 1319895, 1326106, 1321071, 1319665, 1323334, 1334568], "summary": "连线的人先走开，让线不再交叉，拿到未授权访问再进蚀区。守卫从首领护甲范围拉走，进出蚀区控共鸣。", "priority": "high", "important": true, "leaderDetails": ["坦克提前报共鸣，蚀外涨、蚀内跌。抑制装置进蚀区后可以按正常小怪打断处理。"], "heroicNotes": ["守卫在 66% 和 33% 上盾，优先打破。少来回跨蚀区边缘，避免连续虚空痉挛。"], "wipePoints": ["守卫涨满会永久增伤，归零会爆团。"]},
+        {"title": "禁闭连线和守卫共鸣", "spellIDs": [1321568, 1319895, 1326106, 1321071, 1319665, 1323334, 1334568, 1335031], "summary": "连线的人先走开，让线不再交叉，拿到未授权访问再进蚀区。守卫从首领护甲范围拉走，进出蚀区控共鸣。", "priority": "high", "important": true, "leaderDetails": ["坦克提前报共鸣，蚀外涨、蚀内跌。抑制装置进蚀区后可以按正常小怪打断处理。"], "heroicNotes": ["守卫血量到线会开一次中和护盾，优先打破。少来回跨蚀区边缘，避免连续虚空痉挛。"], "wipePoints": ["守卫涨满会永久增伤，归零会爆团。"]},
+        {"title": "普攻叠伤与熔铸之击", "spellIDs": [1331618, 1317329, 1329815, 1335375, 1335384], "summary": "首领每次普攻会叠伤害，换目标清层。双坦报层数和熔铸之击易伤，别让两种压力叠在同一人身上。", "priority": "high", "important": true, "mythicNotes": ["熔铸之击会把泰坦能量打进蚀区。安排人接落点，无人命中会炸全团，落点结算后还会反弹出腐化能量。"], "alerts": ["坦克预警"]},
         {"title": "熔毁转场搬组件", "spellIDs": [1329135, 1326117, 1324619, 1325471, 1321042], "summary": "先收正在引导转储的管理者，指定人捡组件交到主机。", "priority": "high", "important": true, "leaderDetails": ["交最后一批前报团伤和击退，其他人离开闪电落点。"], "alerts": ["伤害输出预警", "治疗预警"], "wipePoints": ["组件掉地上没人拿，熔毁继续造成团伤。"]},
         {"title": "蚀光裁决、腐化之块与星座", "spellIDs": [1318047, 1323491, 1323561, 1323705, 1330345, 1330971, 1333721], "summary": "换坦后清点分组接块；尽量在治疗吸收清掉后再接下一轮。", "priority": "high", "important": true, "leaderDetails": ["晦暗宇宙点名分开放星，地上的连线绕过。"], "heroicNotes": ["新增指令：根除，躲连续弧形闪电。"], "alerts": ["坦克预警", "治疗预警"], "wipePoints": ["有腐蚀术还连续接块，伤害会明显抬高。"]}
       ],
@@ -364,26 +454,35 @@ window.RAID_GUIDE_12_2 = {
         {"spellID": 1323705, "nameZh": "腐蚀术", "wowheadUrl": "https://www.wowhead.com/cn/spell=1323705", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1330345, "nameZh": "晦暗宇宙", "wowheadUrl": "https://www.wowhead.com/cn/spell=1330345", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1330971, "nameZh": "暗影星座", "wowheadUrl": "https://www.wowhead.com/cn/spell=1330971", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1333721, "nameZh": "指令：根除", "wowheadUrl": "https://www.wowhead.com/cn/spell=1333721", "categories": ["journalOnly"], "reviewStatus": "draft"}
+        {"spellID": 1333721, "nameZh": "指令：根除", "wowheadUrl": "https://www.wowhead.com/cn/spell=1333721", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1335031, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335031", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Power Failure"},
+        {"spellID": 1331618, "wowheadUrl": "https://www.wowhead.com/cn/spell=1331618", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Stellar Might"},
+        {"spellID": 1335375, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335375", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Hardened Mote"},
+        {"spellID": 1335384, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335384", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Eclipsed Mote"}
       ],
+      "patchNote": "新增普攻叠伤的换坦信号，守卫的中和护盾改成单次血量触发。史诗熔铸之击还会往黑暗之蚀里投放需要接住的能量。",
     },
     {
       "key": "xalatath",
       "nameZh": "萨拉塔斯",
       "phases": [
         {"label": "P1", "title": "先驱", "trigger": "开场", "goal": "纷争低语分组站，满能量前给心灵折磨留处理时间。", "spellIDs": [1315504, 1315496, 1315516]},
-        {"label": "P2", "title": "坠入黑暗", "trigger": "地平线之门打开", "goal": "进门后处理黑暗追忆，利用回忆共享伤害，治疗跟住时空膨胀。", "spellIDs": [1315583, 1322683, 1315586]},
+        {"label": "P2", "title": "坠入黑暗", "trigger": "地平线之门打开", "goal": "进门后先看是哪种黑暗追忆，分别处理传送通道、治疗吸收、誓言、重力井和音符。", "spellIDs": [1315583, 1322683, 1315586]},
         {"label": "转场", "title": "暮光的复仇", "trigger": "阿拉托尔束缚萨拉塔斯", "goal": "暮光处决落锤前集中爆发，治疗处理挣脱束缚。", "spellIDs": [1315618, 1315619]},
         {"label": "P3", "title": "蚀变女皇", "trigger": "萨拉塔斯扬升", "goal": "满能量进光之新月，出屏障后安排解救和碎片拦截。", "spellIDs": [1315643, 1315646, 1315632]}
       ],
       "mechanics": [
-        {"title": "纷争、午夜之眼与心灵折磨", "spellIDs": [1315504, 1321811, 1315496, 1315502, 1332589, 1321384, 1315507], "summary": "不同纷争组拉开，午夜之眼看是飞弹、落地还是直线生物。满能量看个人梦魇，结束前完成处理。", "priority": "high", "important": true, "leaderDetails": ["午夜之眼落地前确认分摊和粉碎易伤，虚假承诺期间走出投影锥形。"], "alerts": ["治疗预警"], "wipePoints": ["不同立场碰到一起，或在饱受磨难到期前没脱离。"]},
-        {"title": "地平线之门与暮光处决", "spellIDs": [1315583, 1322683, 1315586, 1315618, 1315619], "summary": "门开后确认目标，黑暗追忆关联时尽量把伤害集中到有利于团队的位置。", "priority": "high", "important": true, "leaderDetails": ["进入暮光复仇后，把输出排进落锤前的窗口。时空膨胀和挣脱束缚分别留治疗。"], "alerts": ["伤害输出预警"], "wipePoints": ["爆发开早或落锤后才补，吃不到暮光处决的伤害结算。"]},
+        {"title": "纷争、午夜之眼与心灵折磨", "spellIDs": [1315504, 1321811, 1315496, 1315502, 1332589, 1321384, 1315507, 1321531, 1335325, 1335326, 1335355], "summary": "不同纷争组拉开，午夜之眼看是飞弹、落地还是直线生物。满能量看个人梦魇，结束前完成处理。", "priority": "high", "important": true, "leaderDetails": ["午夜之眼落地前确认分摊和粉碎易伤。虚假承诺要看自己面前的投影，诱捕命中会减速。梦魇里看到 Mind Rend 先让开。"], "alerts": ["治疗预警"], "wipePoints": ["不同立场碰到一起，或在饱受磨难到期前没脱离。"]},
+        {"title": "梦魇里的护盾、陨石和治疗吸收", "spellIDs": [1335366, 1335363, 1335365, 1335362], "summary": "进梦魇先看当前出现哪种效果。护盾优先打破，陨石落点安排接人，治疗抬掉吸收。客户端列出了这组技能，分组和难度变化等实战核对。", "priority": "high", "important": true, "wipePoints": ["剩余护盾会在到期时转成暗影伤害。陨石无人承接会触发额外伤害。"]},
+        {"title": "蛛魔女王与财团地精的回忆", "spellIDs": [1334424, 1334430, 1334460, 1334476, 1334583, 1334590, 1334591, 1334613], "summary": "蛛魔点名先离团再放通道，避开通道打出的碎片和被蛛丝拖动的路线。地精正面分摊按易伤轮换，治疗尽快清掉弹药筒的吸收。", "priority": "high", "important": true, "leaderDetails": ["地精的延时炸弹会散落到场地各处。弹药筒爆破在英雄和史诗会伤及全团，爆炸按剩余治疗吸收量结算。"]},
+        {"title": "虚灵之王与虚空领主的回忆", "spellIDs": [1315600, 1315598, 1323290, 1334719, 1315602, 1334706], "summary": "虚灵之王的分摊可以消誓言，点到的人按组接，别拖到首领唤动誓言时还留着。虚空领主开始吞噬时进重力井，平时避开首领身体。", "priority": "high", "important": true, "wipePoints": ["带誓言被唤动会被心控。吞噬结算时留在重力井外会被吸进本体。"]},
+        {"title": "黑暗纳鲁的回忆", "spellIDs": [1315607, 1323411, 1334534, 1334520, 1334530, 1334531, 1334515], "summary": "躲掉黑暗星辰落点和连接线。死亡安魂曲按音符顺序碰撞，乱碰会沉默并造成持续团伤。吸光裂口到期前要处理。", "priority": "high", "important": true},
+        {"title": "地平线之门与暮光处决", "spellIDs": [1315583, 1322683, 1315586, 1315618, 1315619], "summary": "门开后确认目标，黑暗追忆关联时尽量把伤害集中到有利于团队的位置。", "priority": "high", "important": true, "leaderDetails": ["进入暮光复仇后，把输出排进落锤前的窗口。治疗覆盖时空膨胀和萨拉塔斯挣脱时的团伤。"], "alerts": ["伤害输出预警"], "wipePoints": ["爆发开早或落锤后才补，吃不到暮光处决的伤害结算。"]},
         {"title": "吞噬世界之魂、无限之口与星河斗篷", "spellIDs": [1315643, 1315646, 1315648, 1315632, 1328956, 1315629, 1329974], "summary": "吞噬前进光之新月，拿到解救后标人开路。无限之口时离开事件视界，安排人拦碎片。", "priority": "high", "important": true, "leaderDetails": ["同类星体找对应玩家消掉，别靠近黑洞边缘做碰撞。"], "heroicNotes": ["遗忘之日和遗忘之星分开配对，日星互撞会触发聚变新星。"], "alerts": ["治疗预警"], "wipePoints": ["进屏障晚了、跨入黑洞视界，或给黑洞留下太多碎片。"]},
         {"title": "坦克安排", "spellIDs": [1315514, 1319847, 1315638, 1323912, 1315639], "summary": "P1 减伤覆盖饥饿啃袭，黑暗帝国之刃后安排交接和破治疗吸收。", "priority": "high", "important": true, "leaderDetails": ["P3 天穹陨落把目标带远，其余人离冲击点，下一次看坦克易伤换人。"], "alerts": ["坦克预警"]}
       ],
       "summary": "尾王按 PTR 手册先讲分组、转场和终局优先级。进地平线之门后再看回忆如何落位，终局先活过吞噬，再用解救开路。",
-      "phaseNote": "尾王未列入本轮公开团测。这里按 PTR 手册整理，阶段实战触发点和分组仍待复核。",
+      "phaseNote": "尾王未列入本轮公开团测。按 71330 客户端条目先排机制分工，难度分布和实战时点待复核。",
       "order": 8,
       "nameEn": "Xal'atath",
       "raidKey": "worldcore",
@@ -427,7 +526,7 @@ window.RAID_GUIDE_12_2 = {
         {"spellID": 1319691, "nameZh": "沦为兵器者的回忆", "wowheadUrl": "https://www.wowhead.com/cn/spell=1319691", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1315570, "nameZh": "黑暗永恒", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315570", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1315586, "nameZh": "时空膨胀", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315586", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1315619, "nameZh": "挣脱束缚", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315619", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1315619, "nameZh": "萨拉塔斯挣脱", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315619", "categories": ["journalOnly"], "reviewStatus": "draft", "nameEn": "Twilight Execution"},
         {"spellID": 1329253, "nameZh": "萨拉塔斯释放", "wowheadUrl": "https://www.wowhead.com/cn/spell=1329253", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1315618, "nameZh": "暮光处决", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315618", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1315612, "nameZh": "虚空增效", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315612", "categories": ["journalOnly"], "reviewStatus": "draft"},
@@ -452,8 +551,54 @@ window.RAID_GUIDE_12_2 = {
         {"spellID": 1315638, "nameZh": "天穹陨落", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315638", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1323912, "nameZh": "天穹重击", "wowheadUrl": "https://www.wowhead.com/cn/spell=1323912", "categories": ["journalOnly"], "reviewStatus": "draft"},
         {"spellID": 1315639, "nameZh": "末日决战", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315639", "categories": ["journalOnly"], "reviewStatus": "draft"},
-        {"spellID": 1315642, "nameZh": "艾泽拉斯之泣", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315642", "categories": ["journalOnly"], "reviewStatus": "draft"}
+        {"spellID": 1315642, "nameZh": "艾泽拉斯之泣", "wowheadUrl": "https://www.wowhead.com/cn/spell=1315642", "categories": ["journalOnly"], "reviewStatus": "draft"},
+        {"spellID": 1335355, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335355", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Mind Rend"},
+        {"spellID": 1335366, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335366", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Sinister Form"},
+        {"spellID": 1335363, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335363", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Sinister Mask"},
+        {"spellID": 1335365, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335365", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Sinister Hand"},
+        {"spellID": 1335362, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335362", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Sinister Cloak"},
+        {"spellID": 1335325, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335325", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Two-Faced"},
+        {"spellID": 1335326, "wowheadUrl": "https://www.wowhead.com/cn/spell=1335326", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Paltering"},
+        {"spellID": 1334424, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334424", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Abyssal Infusion"},
+        {"spellID": 1334430, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334430", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Abyssal Conduit"},
+        {"spellID": 1334465, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334465", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Abyssal Reverberation"},
+        {"spellID": 1334460, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334460", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Conduit Ejections"},
+        {"spellID": 1315594, "wowheadUrl": "https://www.wowhead.com/cn/spell=1315594", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Frothing Gluttony"},
+        {"spellID": 1334477, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334477", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Consume"},
+        {"spellID": 1334476, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334476", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Glutton Threads"},
+        {"spellID": 1315596, "wowheadUrl": "https://www.wowhead.com/cn/spell=1315596", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Web Blades"},
+        {"spellID": 1334583, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334583", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Scatterblast Canisters"},
+        {"spellID": 1334590, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334590", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "机械工程师的弹药筒", "nameEn": "机械工程师的弹药筒"},
+        {"spellID": 1334591, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334591", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "弹药筒爆破", "nameEn": "弹药筒爆破"},
+        {"spellID": 1334613, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334613", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Big Bad Buncha Bombs"},
+        {"spellID": 1334623, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334623", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "爆破燃烧", "nameEn": "爆破燃烧"},
+        {"spellID": 1334633, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334633", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Bad Belated Boom"},
+        {"spellID": 1334639, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334639", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Sapper's Satchel"},
+        {"spellID": 1334640, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334640", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Suppression"},
+        {"spellID": 1315600, "wowheadUrl": "https://www.wowhead.com/cn/spell=1315600", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Decree: Oath-Bound"},
+        {"spellID": 1323285, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323285", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "破誓者", "nameEn": "破誓者"},
+        {"spellID": 1323293, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323293", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "唤动誓言", "nameEn": "唤动誓言"},
+        {"spellID": 1323290, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323290", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "侍王之奴", "nameEn": "侍王之奴"},
+        {"spellID": 1323302, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323302", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "镇压统治", "nameEn": "镇压统治"},
+        {"spellID": 1315598, "wowheadUrl": "https://www.wowhead.com/cn/spell=1315598", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Conquer"},
+        {"spellID": 1323119, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323119", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "主宰", "nameEn": "主宰"},
+        {"spellID": 1323304, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323304", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "指令：处斩", "nameEn": "指令：处斩"},
+        {"spellID": 1323305, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323305", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "指令：围攻", "nameEn": "指令：围攻"},
+        {"spellID": 1334706, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334706", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "湮灭", "nameEn": "湮灭"},
+        {"spellID": 1334712, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334712", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Extinguish the Stars"},
+        {"spellID": 1334719, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334719", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Gravity Well"},
+        {"spellID": 1315602, "wowheadUrl": "https://www.wowhead.com/cn/spell=1315602", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Devour"},
+        {"spellID": 1334679, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334679", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Fists of the Voidlord"},
+        {"spellID": 1315607, "wowheadUrl": "https://www.wowhead.com/cn/spell=1315607", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "The Dark Archangel"},
+        {"spellID": 1323411, "wowheadUrl": "https://www.wowhead.com/cn/spell=1323411", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "黑暗星座", "nameEn": "黑暗星座"},
+        {"spellID": 1334534, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334534", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "死亡安魂曲", "nameEn": "死亡安魂曲"},
+        {"spellID": 1334520, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334520", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Dark Rune"},
+        {"spellID": 1334530, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334530", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "共振", "nameEn": "共振"},
+        {"spellID": 1334531, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334531", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameZh": "不谐", "nameEn": "不谐"},
+        {"spellID": 1334515, "wowheadUrl": "https://www.wowhead.com/cn/spell=1334515", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Light Siphon"},
+        {"spellID": 1333316, "wowheadUrl": "https://www.wowhead.com/cn/spell=1333316", "categories": ["journalOnly"], "reviewStatus": "draft", "introducedBuild": "71330", "nameEn": "Stellar Implosion"}
       ],
+      "patchNote": "心灵折磨补入梦魇形态技能，虚假承诺补入投影差异。黑暗追忆的多个实体现在有独立技能条目。",
     },
     {
       "key": "noctinaxx",

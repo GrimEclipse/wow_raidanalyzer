@@ -868,12 +868,14 @@
                   {
                     "reportID": "26GPx4n7ChL9K8Tp",
                     "fightID": 12,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   },
                   {
                     "reportID": "LBZwnQhrHPVt9Rvx",
                     "fightID": 11,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   }
                 ]
               }
@@ -949,12 +951,14 @@
                   {
                     "reportID": "gwC2FmJhqNPcxWQV",
                     "fightID": 19,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   },
                   {
                     "reportID": "yKRbV4hq32zWZdXF",
                     "fightID": 22,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   }
                 ]
               }
@@ -998,12 +1002,14 @@
                   {
                     "reportID": "gwC2FmJhqNPcxWQV",
                     "fightID": 25,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   },
                   {
                     "reportID": "yKRbV4hq32zWZdXF",
                     "fightID": 26,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   }
                 ]
               }
@@ -1047,12 +1053,14 @@
                   {
                     "reportID": "D6t7fTPpK2YLHB8V",
                     "fightID": 18,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   },
                   {
                     "reportID": "FQPdhJWtV16DHjX3",
                     "fightID": 39,
-                    "ptr": true
+                    "ptr": true,
+                    "build": "71269"
                   }
                 ]
               }
@@ -1090,7 +1098,23 @@
               "encounterIds": [
                 3544,
                 53544
-              ]
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "WcQ64MTAR9BC8fGX",
+                    "fightID": 8,
+                    "ptr": true,
+                    "build": "71269"
+                  },
+                  {
+                    "reportID": "zY6yPptRCh3DAQTj",
+                    "fightID": 19,
+                    "ptr": true,
+                    "build": "71269"
+                  }
+                ]
+              }
             },
             {
               "key": "gemellus",
@@ -1125,7 +1149,23 @@
               "encounterIds": [
                 3545,
                 53545
-              ]
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "38F6c7AzaRrbBg4k",
+                    "fightID": 7,
+                    "ptr": true,
+                    "build": "71269"
+                  },
+                  {
+                    "reportID": "W9m7TQVXCHwYgdLB",
+                    "fightID": 6,
+                    "ptr": true,
+                    "build": "71269"
+                  }
+                ]
+              }
             },
             {
               "key": "archaedas",
@@ -1192,7 +1232,17 @@
               "encounterIds": [
                 3546,
                 53546
-              ]
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "G7RAdZx2gKCtMT46",
+                    "fightID": 30,
+                    "ptr": true,
+                    "build": "71269"
+                  }
+                ]
+              }
             },
             {
               "key": "xalatath",
@@ -1339,7 +1389,23 @@
               "encounterIds": [
                 3549,
                 53549
-              ]
+              ],
+              "timelineReferences": {
+                "heroic": [
+                  {
+                    "reportID": "KZTD1jNPXy4bhvM7",
+                    "fightID": 1,
+                    "ptr": true,
+                    "build": "71269"
+                  },
+                  {
+                    "reportID": "zY6yPptRCh3DAQTj",
+                    "fightID": 39,
+                    "ptr": true,
+                    "build": "71269"
+                  }
+                ]
+              }
             }
           ],
           "wclZones": {

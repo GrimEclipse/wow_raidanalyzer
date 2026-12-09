@@ -14,7 +14,7 @@
     </script>
     <script src="assets/vendor/wow-tooltips.js?v=3"></script>
     <script src="assets/vendor/zone54-raid-guide-data.js?v=20261109-kithix-reviewed"></script>
-    <script src="assets/vendor/raid-guide-12.2-data.js?v=71269"></script>
+    <script src="assets/vendor/raid-guide-12.2-data.js?v=71330"></script>
     <link rel="stylesheet" href="/frontend/core/auth-dialog.css?v=1.4.0">
     <style>
         :root {
@@ -169,6 +169,13 @@
         .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
         .hero-meta a,.guide-arena a { color: #f1d495; }
         .guide-ptr { color: #cda966; }
+        .guide-patch-note { flex-basis: 100%; }
+        .guide-dungeon-update { margin: 18px 0; padding: 12px 16px; border: 1px solid var(--line); }
+        .guide-dungeon-update summary { cursor: pointer; color: #f1d495; }
+        .guide-dungeon-update a { color: #f1d495; }
+        .guide-dungeon-update label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+        .guide-dungeon-update ul { padding-left: 20px; }
+        .guide-dungeon-update li { margin: 5px 0; }
         .guide-picker { color: inherit; background: #151210; border: 1px solid #665135; border-radius: 5px; padding: 6px 8px; max-width: 100%; }
         .guide-arena { margin: 18px 0; border: 1px solid var(--line); padding: 12px; }
         .guide-arena summary { cursor: pointer; }
@@ -711,6 +718,7 @@
                 <a href="/raid-guide#evidence" data-section-target="evidence">开发 ID 明细</a>
             </nav>
 
+            <div id="dungeonUpdate"></div>
             <div id="arena"></div>
             <div id="energy"></div>
 
@@ -836,6 +844,7 @@
 
     function displaySpellTags(boss, spell) {
         const tags = [];
+        if (spell.introducedBuild) tags.push({label: `Build ${spell.introducedBuild} 新收录`, className: ""});
         if (spell.areaDamage === true) tags.push({label: "范围伤害", className: "area-damage"});
         if (spell.areaDamage === false) tags.push({label: "单体伤害", className: "single-target"});
 
@@ -849,6 +858,12 @@
         return tags.slice(0, 4);
     }
 
+    const spellTooltip = version === "12.2" ? 'data-wowhead="dd=16"' : 'data-wowhead="domain=cn&amp;dd=15"';
+
+    function spellHref(spell) {
+        return version === "12.2" ? `https://www.wowhead.com/ptr-2/spell=${Number(spell.spellID)}` : spell.wowheadUrl;
+    }
+
     function spellLink(boss, spellID) {
         const spell = spellById(boss, spellID) || {
             spellID,
@@ -857,16 +872,16 @@
         };
         const label = spell.nameZh || spell.nameEn || `Spell ${spellID}`;
         return `<div class="spell-ref">
-            <a class="spell-icon-link" href="${escapeHtml(spell.wowheadUrl)}"
-                data-wowhead="domain=cn&amp;dd=15" data-wh-icon-size="small"
+            <a class="spell-icon-link" href="${escapeHtml(spellHref(spell))}"
+                ${spellTooltip} data-wh-icon-size="small"
                 target="_blank" rel="noreferrer"
                 aria-label="${escapeHtml(`${label}，ID: ${spellID}`)}"
                 title="${escapeHtml(`${label}，ID: ${spellID}`)}">
                 <span class="spell-icon-fallback" aria-hidden="true">✦</span>
             </a>
             <div class="spell-copy">
-                <a class="spell-name spell-name-link" href="${escapeHtml(spell.wowheadUrl)}"
-                    data-wowhead="domain=cn&amp;dd=15" data-wh-rename-link="true"
+                <a class="spell-name spell-name-link" href="${escapeHtml(spellHref(spell))}"
+                    ${spellTooltip} ${version === "12.1" ? 'data-wh-rename-link="true"' : ""}
                     target="_blank" rel="noreferrer">${escapeHtml(label)}</a>
                 <span class="spell-id">ID: ${spellID}</span>
             </div>
@@ -880,18 +895,18 @@
             wowheadUrl: `https://www.wowhead.com/cn/spell=${spellID}`
         };
         const label = labelOverride || spell.nameZh || spell.nameEn || `Spell ${spellID}`;
-        const allowLiveRename = !labelOverride || labelOverride === spell.nameZh || labelOverride === spell.nameEn;
+        const allowLiveRename = version === "12.1" && (!labelOverride || labelOverride === spell.nameZh || labelOverride === spell.nameEn);
         return `<div class="spell-ref">
-            <a class="spell-icon-link" href="${escapeHtml(spell.wowheadUrl)}"
-                data-wowhead="domain=cn&amp;dd=15" data-wh-icon-size="small"
+            <a class="spell-icon-link" href="${escapeHtml(spellHref(spell))}"
+                ${spellTooltip} data-wh-icon-size="small"
                 target="_blank" rel="noreferrer"
                 aria-label="${escapeHtml(label)}"
                 title="${escapeHtml(label)}">
                 <span class="spell-icon-fallback" aria-hidden="true">✦</span>
             </a>
             <div class="spell-copy">
-                <a class="spell-name spell-name-link" href="${escapeHtml(spell.wowheadUrl)}"
-                    data-wowhead="domain=cn&amp;dd=15" ${allowLiveRename ? 'data-wh-rename-link="true"' : ""}
+                <a class="spell-name spell-name-link" href="${escapeHtml(spellHref(spell))}"
+                    ${spellTooltip} ${allowLiveRename ? 'data-wh-rename-link="true"' : ""}
                     target="_blank" rel="noreferrer">${escapeHtml(label)}</a>
                 ${showID ? `<span class="spell-id">ID: ${Number(spellID)}</span>` : ""}
             </div>
@@ -945,8 +960,8 @@
         const icons = relatedSpells.map(spell => {
             const label = spell.nameZh || spell.nameEn || `Spell ${spell.spellID}`;
             const tooltip = `${label}，${spellCategoryLabel(spell)}，ID: ${spell.spellID}`;
-            return `<a class="spell-icon-link" href="${escapeHtml(spell.wowheadUrl)}"
-                data-wowhead="domain=cn&amp;dd=15" data-wh-icon-size="small"
+            return `<a class="spell-icon-link" href="${escapeHtml(spellHref(spell))}"
+                ${spellTooltip} data-wh-icon-size="small"
                 target="_blank" rel="noreferrer"
                 aria-label="${escapeHtml(tooltip)}" title="${escapeHtml(tooltip)}">
                 <span class="spell-icon-fallback" aria-hidden="true">✦</span>
@@ -989,7 +1004,32 @@
         $("bossSummary").textContent = boss.summary;
         $("bossMeta").innerHTML = boss.journalUrl ? `<span class="guide-ptr">PTR Build ${escapeHtml(guide.build)}</span>
             <a href="${escapeHtml(boss.journalUrl)}" target="_blank" rel="noreferrer">Exwind 地下城手册 ↗</a>
-            ${boss.phaseNote ? `<span>${escapeHtml(boss.phaseNote)}</span>` : ""}` : "";
+            ${guide.journalBuildUrl ? `<a href="${escapeHtml(guide.journalBuildUrl)}" target="_blank" rel="noreferrer">客户端手册数据 ↗</a>` : ""}
+            ${boss.patchNote ? `<span class="guide-patch-note">${escapeHtml(boss.patchNote)}</span>` : ""}
+            ${boss.phaseNote ? `<span class="guide-patch-note">${escapeHtml(boss.phaseNote)}</span>` : ""}` : "";
+    }
+
+    function renderDungeonUpdate() {
+        const update = guide.dungeonPatch;
+        if (!update?.dungeons.length) return;
+        const panel = $("dungeonUpdate");
+        panel.innerHTML = `<details class="guide-dungeon-update">
+            <summary>Build ${escapeHtml(guide.build)} 大秘境首领调整</summary>
+            <label>副本 <select id="dungeonUpdateSelect" class="guide-picker">${update.dungeons.map((dungeon, index) =>
+                `<option value="${index}">${escapeHtml(dungeon.name)}</option>`).join("")}</select></label>
+            <ul id="dungeonUpdateList"></ul>
+            <a id="dungeonUpdateJournal" target="_blank" rel="noreferrer">副本手册 ↗</a>
+            <a href="${escapeHtml(update.sourceUrl)}" target="_blank" rel="noreferrer">Exwind 版本对比 ↗</a>
+        </details>`;
+        const picker = $("dungeonUpdateSelect");
+        const renderDungeon = () => {
+            const dungeon = update.dungeons[Number(picker.value)];
+            $("dungeonUpdateList").innerHTML = dungeon.changes.map(([bossName, summary]) =>
+                `<li><strong>${escapeHtml(bossName)}</strong>，${escapeHtml(summary)}</li>`).join("");
+            $("dungeonUpdateJournal").href = dungeon.journalUrl;
+        };
+        picker.addEventListener("change", renderDungeon);
+        renderDungeon();
     }
 
     function renderArena(boss) {
@@ -1188,7 +1228,7 @@
                     </a>
                 </div>
                 <p class="timeline-context">${timeline.ptr
-                    ? "来自英雄 PTR 击杀。站内时间轴显示敌方成功施法，阶段时刻随队伍输出变化。"
+                    ? `来自英雄 PTR 击杀${timeline.build ? `（Build ${escapeHtml(timeline.build)}）` : ""}。站内时间轴显示敌方成功施法，阶段时刻随队伍输出变化。`
                     : "技能顺序取自完整击杀；依血量触发的阶段时刻会随团队输出变化。"}</p>
                 ${timeline.ptr && !timeline.events ? `<div class="timeline-content timeline-reference">
                     <button id="readTimeline" class="timeline-tab" type="button">读取施法时间轴</button>
@@ -1396,6 +1436,7 @@
         }
     });
 
+    renderDungeonUpdate();
     render();
     if (version === "12.2") {
         fetch("/boss_catalog.json").then(async response => {
