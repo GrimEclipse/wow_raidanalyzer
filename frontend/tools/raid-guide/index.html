@@ -14,7 +14,7 @@
     </script>
     <script src="assets/vendor/wow-tooltips.js?v=3"></script>
     <script src="assets/vendor/zone54-raid-guide-data.js?v=20261109-kithix-reviewed"></script>
-    <script src="assets/vendor/raid-guide-12.2-data.js?v=71330"></script>
+    <script src="assets/vendor/raid-guide-12.2-data.js?v=71330-memories"></script>
     <link rel="stylesheet" href="/frontend/core/auth-dialog.css?v=1.4.0">
     <style>
         :root {
@@ -648,6 +648,8 @@
         .spell-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
         .spell-tags span { padding: 1px 5px; border: 1px solid transparent; border-radius: 999px; color: #8491a3; font-size: 9px; }
         .spell-tags span::before { content: "#"; color: #4f5c70; }
+        .spell-origin { margin: 8px 0 0; color: #91a3b9; font-size: 11px; }
+        .spell-origin a { color: #f1d495; }
         .no-results { padding: 32px; color: #738196; text-align: center; border: 1px dashed #2c3546; border-radius: 10px; }
         .footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: #5f6b7d; font-size: 11px; }
         @media (max-width: 940px) {
@@ -768,6 +770,7 @@
                     <button class="filter-button" data-category="bossAuras">Aura</button>
                     <button class="filter-button" data-category="enemyCasts">Cast</button>
                     <button class="filter-button" data-category="journalOnly">仅手册</button>
+                    <button class="filter-button" data-category="spellData" id="spellDataFilter" hidden>客户端法术表</button>
                     <button class="filter-button" id="reviewedOnly">仅人工复核</button>
                 </div>
                 <div id="spellGrid" class="spell-grid"></div>
@@ -822,6 +825,10 @@
         return boss.spells.find(spell => Number(spell.spellID) === Number(spellID));
     }
 
+    function spellLabel(spell) {
+        return spell.nameZh || spell.legacySpell?.nameZh || spell.nameEn || `Spell ${spell.spellID}`;
+    }
+
     function isMythicOnly(spell) {
         return Boolean(spell.journal?.mythicOnly)
             || (spell.tags || []).some(tag => tag === "史诗" || tag === "仅史诗");
@@ -849,6 +856,7 @@
         if (spell.areaDamage === false) tags.push({label: "单体伤害", className: "single-target"});
 
         const categories = spell.categories || [];
+        if (categories.includes("spellData")) tags.push({label: "客户端法术表", className: ""});
         if (categories.includes("enemyCasts")) tags.push({label: "敌方cast", className: ""});
         else if (categories.includes("playerDebuffs")) tags.push({label: "debuff", className: ""});
         else if (categories.includes("bossAuras")) tags.push({label: "敌方增益", className: ""});
@@ -870,7 +878,7 @@
             nameEn: `Spell ${spellID}`,
             wowheadUrl: `https://www.wowhead.com/cn/spell=${spellID}`
         };
-        const label = spell.nameZh || spell.nameEn || `Spell ${spellID}`;
+        const label = spellLabel(spell);
         return `<div class="spell-ref">
             <a class="spell-icon-link" href="${escapeHtml(spellHref(spell))}"
                 ${spellTooltip} data-wh-icon-size="small"
@@ -894,7 +902,7 @@
             nameEn: `Spell ${spellID}`,
             wowheadUrl: `https://www.wowhead.com/cn/spell=${spellID}`
         };
-        const label = labelOverride || spell.nameZh || spell.nameEn || `Spell ${spellID}`;
+        const label = labelOverride || spellLabel(spell);
         const allowLiveRename = version === "12.1" && (!labelOverride || labelOverride === spell.nameZh || labelOverride === spell.nameEn);
         return `<div class="spell-ref">
             <a class="spell-icon-link" href="${escapeHtml(spellHref(spell))}"
@@ -935,6 +943,7 @@
         if (categories.includes("bossAuras")) labels.push("Aura");
         if (categories.includes("damageAbilities")) labels.push("伤害");
         if (categories.includes("journalOnly")) labels.push("手册");
+        if (categories.includes("spellData")) labels.push("客户端法术表");
         return labels.join(" / ") || "关联";
     }
 
@@ -948,7 +957,7 @@
         const explicitSpells = (mechanic.leaderSpellIDs || [])
             .map(spellID => spellById(boss, spellID)).filter(Boolean);
         const primary = choosePrimary(explicitSpells) || choosePrimary(spells);
-        const semanticKey = spell => String(spell.nameZh || spell.nameEn || spell.spellID).trim().toLowerCase();
+        const semanticKey = spell => spellLabel(spell).trim().toLowerCase();
         const seen = new Set([semanticKey(primary)]);
         const relatedSpells = spells.filter(spell => {
             if (spell.spellID === primary.spellID) return false;
@@ -958,7 +967,7 @@
             return true;
         });
         const icons = relatedSpells.map(spell => {
-            const label = spell.nameZh || spell.nameEn || `Spell ${spell.spellID}`;
+            const label = spellLabel(spell);
             const tooltip = `${label}，${spellCategoryLabel(spell)}，ID: ${spell.spellID}`;
             return `<a class="spell-icon-link" href="${escapeHtml(spellHref(spell))}"
                 ${spellTooltip} data-wh-icon-size="small"
@@ -1331,6 +1340,7 @@
 
     function renderSpells(boss) {
         const query = state.query.trim().toLowerCase();
+        $("spellDataFilter").hidden = !boss.spells.some(spell => spell.categories.includes("spellData"));
         const rows = boss.spells.filter(spell => {
             if (state.category === "areaDamage" && spell.areaDamage !== true) return false;
             if (state.category !== "all" && state.category !== "areaDamage" && !spell.categories.includes(state.category)) return false;
@@ -1338,7 +1348,8 @@
             if (!query) return true;
             return String(spell.spellID).includes(query)
                 || String(spell.nameEn || "").toLowerCase().includes(query)
-                || String(spell.nameZh || "").toLowerCase().includes(query);
+                || spellLabel(spell).toLowerCase().includes(query)
+                || String(spell.legacySpell?.spellID || "").includes(query);
         });
         $("spellCount").textContent = `${rows.length} / ${boss.spells.length}`;
         $("spellGrid").innerHTML = rows.map(spell => `
@@ -1352,6 +1363,12 @@
                 <div class="spell-tags">
                     ${displaySpellTags(boss, spell).map(tag => `<span class="${escapeHtml(tag.className)}">${escapeHtml(tag.label)}</span>`).join("")}
                 </div>
+                ${spell.legacySpell ? `<p class="spell-origin">
+                    ${spell.nameZh ? "PTR 简中，旧版对应" : "沿用旧版官中"}，
+                    <a href="https://www.wowhead.com/cn/spell=${Number(spell.legacySpell.spellID)}" target="_blank" rel="noreferrer">
+                        ${escapeHtml(spell.legacySpell.bossName)}（${Number(spell.legacySpell.spellID)}）
+                    </a>
+                </p>` : ""}
             </article>
         `).join("") || '<div class="no-results">没有符合当前筛选条件的法术。</div>';
         refreshWowhead();
