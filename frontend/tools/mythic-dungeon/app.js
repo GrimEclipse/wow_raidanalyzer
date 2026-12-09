@@ -282,13 +282,42 @@ $("#related-player").addEventListener("change", (event) => {
 
 loadManifest();
 
+function renderDungeonUpdates(patch, dungeons) {
+  if (!patch) return;
+  const affected = dungeons.filter(dungeon => patch.changes[dungeon.journalId]?.length);
+  if (!affected.length) return;
+
+  const panel = $("#dungeon-updates");
+  const picker = $("#dungeon-update-select");
+  $("#dungeon-update-title").textContent = `Build ${patch.build} 大秘境首领调整`;
+  $("#dungeon-update-source").href = patch.sourceUrl;
+  picker.innerHTML = affected.map(({journalId, name}) =>
+    `<option value="${journalId}">${escapeHtml(name)}</option>`).join("");
+
+  function showChanges() {
+    const dungeon = affected.find(({journalId}) => journalId === Number(picker.value));
+    $("#dungeon-update-journal").href = dungeon.journalUrl;
+    $("#dungeon-update-list").innerHTML = patch.changes[dungeon.journalId].map(([name, summary]) =>
+      `<li><strong>${escapeHtml(name)}</strong>，${escapeHtml(summary)}</li>`).join("");
+  }
+  picker.addEventListener("change", showChanges);
+  showChanges();
+  panel.hidden = false;
+  if (location.hash === "#dungeon-updates") {
+    panel.open = true;
+    panel.scrollIntoView();
+  }
+}
+
 fetch("/boss_catalog.json").then(async response => {
   if (!response.ok) return;
   const {versions} = await response.json();
-  const dungeons = versions.find(version => version.version === "12.2")?.dungeons || [];
+  const season = versions.find(version => version.version === "12.2");
+  const dungeons = season?.dungeons || [];
   $("#season3-dungeons").innerHTML = dungeons.map(({name, journalUrl}) =>
     `<li><a href="${escapeHtml(journalUrl)}" target="_blank" rel="noreferrer">${escapeHtml(name)}</a></li>`).join("");
   $("#season3-journal").hidden = !dungeons.length;
+  renderDungeonUpdates(season?.dungeonPatch, dungeons);
 }).catch(() => {});
 
 fetch("/api/mythic-dungeon/options", {cache:"no-store"}).then(async response => {

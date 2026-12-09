@@ -14,7 +14,7 @@
     </script>
     <script src="assets/vendor/wow-tooltips.js?v=3"></script>
     <script src="assets/vendor/zone54-raid-guide-data.js?v=20261109-kithix-reviewed"></script>
-    <script src="assets/vendor/raid-guide-12.2-data.js?v=71330-memories"></script>
+    <script src="assets/vendor/raid-guide-12.2-data.js?v=71330-raid"></script>
     <link rel="stylesheet" href="/frontend/core/auth-dialog.css?v=1.4.0">
     <style>
         :root {
@@ -170,12 +170,6 @@
         .hero-meta a,.guide-arena a { color: #f1d495; }
         .guide-ptr { color: #cda966; }
         .guide-patch-note { flex-basis: 100%; }
-        .guide-dungeon-update { margin: 18px 0; padding: 12px 16px; border: 1px solid var(--line); }
-        .guide-dungeon-update summary { cursor: pointer; color: #f1d495; }
-        .guide-dungeon-update a { color: #f1d495; }
-        .guide-dungeon-update label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-        .guide-dungeon-update ul { padding-left: 20px; }
-        .guide-dungeon-update li { margin: 5px 0; }
         .guide-picker { color: inherit; background: #151210; border: 1px solid #665135; border-radius: 5px; padding: 6px 8px; max-width: 100%; }
         .guide-arena { margin: 18px 0; border: 1px solid var(--line); padding: 12px; }
         .guide-arena summary { cursor: pointer; }
@@ -720,7 +714,6 @@
                 <a href="/raid-guide#evidence" data-section-target="evidence">开发 ID 明细</a>
             </nav>
 
-            <div id="dungeonUpdate"></div>
             <div id="arena"></div>
             <div id="energy"></div>
 
@@ -1016,29 +1009,6 @@
             ${guide.journalBuildUrl ? `<a href="${escapeHtml(guide.journalBuildUrl)}" target="_blank" rel="noreferrer">客户端手册数据 ↗</a>` : ""}
             ${boss.patchNote ? `<span class="guide-patch-note">${escapeHtml(boss.patchNote)}</span>` : ""}
             ${boss.phaseNote ? `<span class="guide-patch-note">${escapeHtml(boss.phaseNote)}</span>` : ""}` : "";
-    }
-
-    function renderDungeonUpdate() {
-        const update = guide.dungeonPatch;
-        if (!update?.dungeons.length) return;
-        const panel = $("dungeonUpdate");
-        panel.innerHTML = `<details class="guide-dungeon-update">
-            <summary>Build ${escapeHtml(guide.build)} 大秘境首领调整</summary>
-            <label>副本 <select id="dungeonUpdateSelect" class="guide-picker">${update.dungeons.map((dungeon, index) =>
-                `<option value="${index}">${escapeHtml(dungeon.name)}</option>`).join("")}</select></label>
-            <ul id="dungeonUpdateList"></ul>
-            <a id="dungeonUpdateJournal" target="_blank" rel="noreferrer">副本手册 ↗</a>
-            <a href="${escapeHtml(update.sourceUrl)}" target="_blank" rel="noreferrer">Exwind 版本对比 ↗</a>
-        </details>`;
-        const picker = $("dungeonUpdateSelect");
-        const renderDungeon = () => {
-            const dungeon = update.dungeons[Number(picker.value)];
-            $("dungeonUpdateList").innerHTML = dungeon.changes.map(([bossName, summary]) =>
-                `<li><strong>${escapeHtml(bossName)}</strong>，${escapeHtml(summary)}</li>`).join("");
-            $("dungeonUpdateJournal").href = dungeon.journalUrl;
-        };
-        picker.addEventListener("change", renderDungeon);
-        renderDungeon();
     }
 
     function renderArena(boss) {
@@ -1453,7 +1423,6 @@
         }
     });
 
-    renderDungeonUpdate();
     render();
     if (version === "12.2") {
         fetch("/boss_catalog.json").then(async response => {

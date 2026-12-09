@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>大秘境抄轴工具，Mythic Analyzer</title>
-  <link rel="stylesheet" href="/frontend/tools/mythic-dungeon/app.css?v=12.2">
+  <link rel="stylesheet" href="/frontend/tools/mythic-dungeon/app.css?v=12.2-ptr">
 </head>
 <body>
   <header class="topbar">
@@ -26,6 +26,15 @@
     <details id="season3-journal" class="season-notice" hidden>
       <summary>12.2 第 3 赛季地下城手册</summary>
       <ul id="season3-dungeons"></ul>
+    </details>
+    <details id="dungeon-updates" class="season-notice" hidden>
+      <summary id="dungeon-update-title">大秘境 PTR 调整</summary>
+      <label>副本 <select id="dungeon-update-select"></select></label>
+      <ul id="dungeon-update-list"></ul>
+      <div class="dungeon-update-links">
+        <a id="dungeon-update-journal" target="_blank" rel="noreferrer">副本手册</a>
+        <a id="dungeon-update-source" target="_blank" rel="noreferrer">Exwind 版本对比</a>
+      </div>
     </details>
     <form id="wcl-run-form" class="wcl-run-form">
       <div><strong>分析自己的大秘境日志</strong><p>登录后使用共享 WCL 服务，输入 Report 与大秘境 Fight ID。未配置的副本可先查看公开完成日志的实际施法预览。</p></div>
@@ -118,6 +127,6 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/frontend/tools/mythic-dungeon/app.js?v=12.2"></script>
+  <script src="/frontend/tools/mythic-dungeon/app.js?v=12.2-ptr"></script>
 <script src="/frontend/core/home-button.js?v=1"></script><script src="/frontend/core/azeroth-shell.js?v=20261013-shared"></script></body>
 </html>
