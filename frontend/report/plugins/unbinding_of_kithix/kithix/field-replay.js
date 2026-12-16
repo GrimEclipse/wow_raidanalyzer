@@ -257,7 +257,7 @@
           const egg = add.kind === "egg" ? (mechanics.eggs || []).find(row => row.key === add.key) : null;
           const remain = egg ? Math.max(0, egg.deadlineMs - cursor) : null;
           const late = egg && cursor > egg.deadlineMs && !state.dead;
-          const timer = egg && !state.dead ? `<text x="${point.x}" y="${point.y - 28}" text-anchor="middle" fill="${late ? "#fda4af" : "#fde68a"}" font-size="14">${(remain / 1000).toFixed(1)}s</text>` : "";
+          const timer = egg && !state.dead ? `<text y="-28" text-anchor="middle" fill="${late ? "#fda4af" : "#fde68a"}" font-size="14">${(remain / 1000).toFixed(1)}s</text>` : "";
           const contactYards = beetle.contactRadiusYards || 4;
           const contact = add.kind === "bomber" && !state.dead
             ? `<circle cx="${point.x}" cy="${point.y}" r="${contactYards * scale}" fill="#fb7185" fill-opacity=".12" stroke="#fda4af" stroke-width="2" stroke-dasharray="6 4"/>`
@@ -269,7 +269,12 @@
             : "";
           const castSource = { ...(unit || {}), casts: beetle.casts || add.casts || unit?.casts || [], actorID: add.actorID };
           const cast = !state.dead ? api.castBar(castSource, cursor, point, add.kind === "hulk" ? 160 : 132) : "";
-          return `<g data-key="add:${add.key}" opacity="${state.opacity}">${tether}${contact}${frenzy ? `<circle cx="${point.x}" cy="${point.y}" r="26" fill="#ef4444" fill-opacity=".25" stroke="#fecaca"/>` : ""}${api.avatar({ ...unit, key: add.key, name: add.name, icon: add.icon, color: frenzy ? "#f87171" : "#ddd6fe" }, point, add.kind === "hulk" ? 22 : 16, false, state.dead, state.opacity)}${timer}${cast}</g>`;
+          const avatar = api.avatar({ ...unit, key: add.key, name: add.name, icon: add.icon, color: frenzy ? "#f87171" : "#ddd6fe" },
+            { x: 0, y: 0 }, add.kind === "hulk" ? 22 : 16, false, state.dead, state.opacity);
+          return `<g data-key="add:${add.key}" opacity="${state.opacity}">${tether}${contact}
+            <g transform="translate(${point.x} ${point.y})"><g data-enemy-marker>
+              ${frenzy ? `<circle r="26" fill="#ef4444" fill-opacity=".25" stroke="#fecaca"/>` : ""}${avatar}${timer}
+            </g></g>${cast}</g>`;
         }).join("");
         const bosses = (replay.bosses || []).map(boss => {
           const unit = unitOf(boss.actorID);
@@ -277,7 +282,11 @@
           const point = projectPoint(unit && api.trackPosition(unit, life.positionTime, 5000), arena);
           if (!point || !life.opacity) return "";
           const portrait = boss.gameID === 267861 || /kith/i.test(boss.name || "") ? arena.bossPortrait : null;
-          return portrait ? `<g data-key="boss:${boss.actorID}" opacity="${life.opacity}"><circle cx="${point.x}" cy="${point.y}" r="28" fill="#1e1030" stroke="#e9d5ff"/><image href="${portrait}" x="${point.x - 26}" y="${point.y - 26}" width="52" height="52" style="clip-path:circle(50%)"/></g>` : api.avatar({ ...boss, key: `boss:${boss.actorID}`, icon: null, color: "#e9d5ff" }, point, 24, false, life.dead, life.opacity);
+          if (!portrait) return api.avatar({ ...boss, key: `boss:${boss.actorID}`, icon: null, color: "#e9d5ff" }, point, 24, false, life.dead, life.opacity);
+          return `<g data-key="boss:${boss.actorID}" opacity="${life.opacity}" transform="translate(${point.x} ${point.y})">
+            <g data-enemy-marker><circle r="28" fill="#1e1030" stroke="#e9d5ff"/>
+            <image href="${portrait}" x="-26" y="-26" width="52" height="52" style="clip-path:circle(50%)"/></g>
+          </g>`;
         }).join("");
         const players = units.filter(unit => unit.kind === "player").map(unit => {
           const life = api.lifeState(unit, cursor);
@@ -317,7 +326,13 @@
           const shield = barrierRadius != null
             ? `<circle cx="${point.x}" cy="${point.y}" r="${barrierRadius * scale * 2}" fill="#fde68a" fill-opacity=".10" stroke="#fbbf24" stroke-width="3"/><title>神圣光辉屏障，第 ${barrierNow.index} 次，当前半径约 ${barrierRadius.toFixed(1)} 码</title>`
             : "";
-          return `<g data-key="liadrin" opacity="${state?.opacity ?? 1}">${shield}<circle cx="${point.x}" cy="${point.y}" r="22" fill="#1e1030" stroke="${faded ? "#fecdd3" : "#fbbf24"}" stroke-width="2"/><image href="${liadrinPortrait}" x="${point.x - 20}" y="${point.y - 20}" width="40" height="40" style="clip-path:circle(50%)"/><title>莉亚德琳</title></g>`;
+          return `<g data-key="liadrin" opacity="${state?.opacity ?? 1}">${shield}
+            <g transform="translate(${point.x} ${point.y})"><g data-enemy-marker>
+              <circle r="22" fill="#1e1030" stroke="${faded ? "#fecdd3" : "#fbbf24"}" stroke-width="2"/>
+              <image href="${liadrinPortrait}" x="-20" y="-20" width="40" height="40" style="clip-path:circle(50%)"/>
+              <title>莉亚德琳</title>
+            </g></g>
+          </g>`;
         }).join("");
         return `<div class="kithix-map" data-replay-field><svg viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="基希克斯战斗回放"><image href="${arena.image || "/assets/raids/venomous_abyss/the-unbinding-of-kith-ix.png"}" width="${WIDTH}" height="${HEIGHT}"/>${devs}${roars}${scars}${beams}${flights}${axisLine}${gates}${nullOrbs}${blasts}${liadrin}<g data-key="adds">${adds}</g>${beetleBlasts}<g data-key="bosses">${bosses}</g><g data-key="players">${players}</g><text x="24" y="36" fill="#f8fafc" font-size="22">${api.escape(phase?.key === "p2" ? "第二阶段" : "第一阶段")}</text></svg></div>`;
       },

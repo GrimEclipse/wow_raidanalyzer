@@ -79,7 +79,11 @@
   }
 
   function portrait(href, x, y, r, key, title) {
-    return `<g data-key="${key}"><circle cx="${x}" cy="${y}" r="${r + 1}" fill="#0b1726" stroke="#7dd3fc" stroke-width="2"/><image href="${href}" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" style="clip-path:circle(50%)"/><title>${title || ""}</title></g>`;
+    return `<g data-key="${key}" transform="translate(${x} ${y})"><g data-enemy-marker>
+      <circle r="${r + 1}" fill="#0b1726" stroke="#7dd3fc" stroke-width="2"/>
+      <image href="${href}" x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}" style="clip-path:circle(50%)"/>
+      <title>${title || ""}</title>
+    </g></g>`;
   }
 
   function mount(host, mechanics, durationMs) {
@@ -135,7 +139,7 @@
       events.push({ id: `frost:${row.index}`, timeMs: row.timeMs, label: "Chilling Frost 点名", layer: "冰球", spellID: row.spellID || 1313393 });
     }
     for (const row of mechanics.abyssalRain?.rounds || []) {
-      events.push({ id: `rain:${row.index}`, timeMs: row.timeMs, label: "深渊之雨 · 4 秒引导", layer: "深渊之雨", spellID: 1260837 });
+      events.push({ id: `rain:${row.index}`, timeMs: row.timeMs, label: "深渊之雨，4 秒引导", layer: "深渊之雨", spellID: 1260837 });
     }
     for (const row of touches) {
       events.push({ id: `touch:${row.playerID}:${row.timeMs}`, timeMs: row.timeMs, label: row.underAbyssalRain ? "雨中踩球" : "踩球", layer: "冰球踩踏", actor: row.player, problem: Boolean(row.problem) });
@@ -287,7 +291,7 @@
           const pos = api.trackPosition(unit, alive.positionTime, replay.interpolateMaxGapMs);
           const q = project(pos, box);
           if (!q) return "";
-          return `<g opacity="${alive.opacity}">${portrait(api.escape(bigPortrait), q.x, q.y, 14, `murloc-big:${unit.key}`, "大鱼人 · 泡鳍霜鳞")}</g>`;
+          return `<g opacity="${alive.opacity}">${portrait(api.escape(bigPortrait), q.x, q.y, 14, `murloc-big:${unit.key}`, "泡鳍霜鳞（大鱼人）")}</g>`;
         }).join("");
 
         const avatars = players.map(unit => {
@@ -307,7 +311,7 @@
       ...bubbles.filter(row => row.popTimeMs != null).map(row => ({ timeMs: row.popTimeMs, label: `嘭！ #${row.index}` })),
       ...frostRounds.map(row => ({ timeMs: row.timeMs, label: `Chilling Frost 点名 #${row.index}` })),
       ...(mechanics.abyssalRain?.rounds || []).map(row => ({ timeMs: row.timeMs, label: `深渊之雨引导 #${row.index}` })),
-      ...touches.slice(0, 12).map(row => ({ timeMs: row.timeMs, label: `${row.underAbyssalRain ? "雨中踩球" : "踩球"} · ${row.player}` })),
+      ...touches.slice(0, 12).map(row => ({ timeMs: row.timeMs, label: `${row.underAbyssalRain ? "雨中踩球" : "踩球"}，${row.player}` })),
       ...bursts.slice(0, 12).map(row => ({ timeMs: row.timeMs, label: row.outcome || "冰球结算" })),
       ...surges.map(row => ({ timeMs: row.castEndTimeMs ?? row.timeMs, label: `激荡漩涡外缘等待 #${row.index}` })),
       ...surges.map(row => ({ timeMs: row.foreshadowEndTimeMs ?? ((row.castEndTimeMs ?? row.timeMs) + 5000), label: `浪潮向内推进 #${row.index}` })),

@@ -24,7 +24,7 @@
     </header>
     <nav class="choices" id="choices" aria-label="演示首领"></nav>
     <p id="source" class="hint" role="status"></p>
-    <iframe id="preview" title="场地推演"></iframe>
+    <iframe id="preview" title="场地推演" allow="display-capture 'self'"></iframe>
   </main>
   <script>
     const params=new URLSearchParams(location.search),buttons=document.getElementById('choices'),preview=document.getElementById('preview'),source=document.getElementById('source');

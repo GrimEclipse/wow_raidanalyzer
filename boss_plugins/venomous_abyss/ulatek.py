@@ -161,13 +161,21 @@ PETRIFYING_SPINE_RADIUS_YARDS = 8
 AVALON_GUILD_ID = 774422
 AVALON_EGG_DUTY_NAMES = ('贪睡熊熊', '茶喵不吃糖', '叮咚好烦', 'toccata',
                          'kamin*', '残夜将歇', '飞天小喷菇', '小心胡大海')
-# One shared visual speed for every wave source; the 14-yard estimate matches
-# the clearest cast-to-first-hit intervals in Fight 35 within position noise.
+# Legacy estimate for player-origin effects only. Mythic NPCs use their own models.
 REPLAY_WAVE_SPEED_YARDS_PER_SECOND = 14
 REPLAY_WAVE_TRAVEL_YARDS = 65
 REPLAY_WAVE_WIDTH_YARDS = 3
 BOSS_CAUSTIC_WAVE_CAST_ID = 1319282
 BOSS_CAUSTIC_WAVE_EDGE_CAST_ID = 1311807
+EDGE_WAVE_SPEED = 11.3
+EDGE_WAVE_ORIGIN = 10
+EDGE_WAVE_DEPTH = 3.6
+EDGE_CONTACT_RADIUS = EDGE_WAVE_ORIGIN + EDGE_WAVE_DEPTH / 2
+EDGE_WAVE_SPAN = 6  # Fixed transverse length of one travelling crest, in yards.
+HALF_CREST_COUNT = 7
+HALF_CREST_PITCH = 5.6
+HALF_CREST_DELAY_MS = 260
+INCUBATION_BACK_ANGLE = 15
 DESPERATE_THRASH_ID = 1305709
 DESPERATE_THRASH_ANGLE_DEGREES = 60
 DESPERATE_THRASH_LENGTH_YARDS = 30
@@ -237,7 +245,7 @@ BOSS_CONFIG = {
         ["fangs", "攫取毒牙处理"],
         ["critical", "关键流程问题"],
     ],
-    "mechanicVersion": "ulatek-fixed-wrath-landmarks-2026-11-13-v41",
+    "mechanicVersion": "ulatek-mythic-straight-waves-2026-12-16-v43",
     "features": {"survival": True, "fieldReplay": True},
 }
 
@@ -2746,6 +2754,311 @@ def _replay_eggs(fight, players, raw, auras, clear_times):
     return sorted(eggs, key=lambda r: (r['startTimeMs'], r['key']))
 
 
+def _wave_casts(casts, spell):
+    """Keep the specific NPC instance, not just the shared WCL actor ID."""
+    starts, seen = {}, set()
+    for e in sorted((e for e in casts if ability_id(e) == spell), key=lambda e: e['timestamp']):
+        source = e.get('sourceID'), e.get('sourceInstance') or 0
+        ts = int(e['timestamp'])
+        if e.get('fake'):
+            continue
+        if event_type(e) == 'begincast':
+            starts[source] = ts
+            continue
+        if event_type(e) != 'cast' or (ts, source) in seen:
+            continue
+        origin = actor_position(e, 'source')
+        facing = (e.get('sourceResources') or {}).get('facing')
+        if facing is None and str(e.get('resourceActor')) == '1':
+            facing = e.get('facing')
+        if not origin or facing is None:
+            continue
+        seen.add((ts, source))
+        angle = float(facing) / 100
+        warning = starts.pop(source, ts)
+        yield ts, warning if 0 < ts-warning < 9000 else ts, source, origin, angle
+
+
+def _replay_frontal_waves(casts, positions, start, wave_contacts):
+    """Mythic P3 only, gated by the caller. Estimate one opening from crossings.
+
+    Spell 1292211 records the emitter, its facing and the launch time, not
+    individual orbs. Unlike a tail, the front is already about 10 yd ahead
+    on release. Projected early contacts support ~10 yd/s. All dimensions
+    are visual estimates and never a hit, immunity or assignment test.
+    """
+    initial, speed, span, gap = 10.0, 10.0, 60.0, 7.0
+    waves = []
+    for ts, warning, source, origin, a in _wave_casts(casts, 1292211):
+        dx, dy = math.cos(a), -math.sin(a)
+
+        # Convert each player's samples into the moving front's frame.
+        # Use only short, bracketing intervals and one vote per player.
+        crossings = []
+        for pid, rows in positions.items():
+            prev = None
+            i = bisect_left(rows, (ts - 1500,))
+            for j in range(i, len(rows)):
+                t, p = rows[j]
+                if t > ts + 5500:
+                    break
+                x, y = (p['x'] - origin['x']) / 100, (p['y'] - origin['y']) / 100
+                ahead = x * dx + y * dy - initial - speed * (t - ts) / 1000
+                side = -x * dy + y * dx
+                if prev and prev[1] > 0 >= ahead and 0 < t - prev[0] <= 1500:
+                    f = prev[1] / (prev[1] - ahead)
+                    when = prev[0] + (t - prev[0]) * f
+                    offset = prev[2] + (side - prev[2]) * f
+                    # Later hits can be from the opposite tails or players.
+                    if ts <= when <= ts + 4000 and abs(offset) <= span / 2:
+                        crossings.append((pid, when, offset))
+                        break
+                prev = t, ahead, side
+        # Reject sparse or split groups. A wrongly stacked raid can be
+        # hit together, so count unhit supporters against ALL crossings.
+        clean = [v for pid, when, v in crossings
+                 if not any(who == pid and abs(hit - when) <= 350 for who, hit in wave_contacts)]
+        if len(clean) < 5:
+            continue
+        center = median(clean)
+        support = [v for v in clean if abs(v - center) <= gap / 2]
+        if len(support) < max(5, .60 * len(crossings)) or abs(center) > span / 2 - gap:
+            continue
+        waves.append({'kind': 'frontal', 'timeMs': ts - start,
+                      'warningStartTimeMs': (warning if 0 < ts - warning <= 6000 else ts) - start,
+                      'sourceSpellID': 1292211, 'sourceActorID': source[0], 'position': origin,
+                      'directions': [{'x': dx, 'y': dy}], 'directionEvidence': 'cast-facing',
+                      'initialYards': initial, 'speedYardsPerSecond': speed, 'travelYards': 80,
+                      'widthYards': 3, 'spanYards': span, 'gapWidthYards': gap,
+                      'gapCenterYards': round(median(support), 2),
+                      'gapEvidence': 'inferred-from-player-crossings',
+                      'gapSupport': len(support), 'crossingCount': len(crossings),
+                      'travelEvidence': 'visual-model'})
+    return waves
+
+
+def _replay_half_waves(casts, positions, start):
+    """Infer the order of the two P1 wings from the raid changing sides.
+
+    A synchronized 1311807 does not identify the wing or the end of a
+    diagonal wall. Check two independently sampled groups before drawing.
+    """
+    waves = []
+    for ts, warning, source, origin, a in _wave_casts(casts, BOSS_CAUSTIC_WAVE_CAST_ID):
+        dx, dy = math.cos(a), -math.sin(a)
+        sides = []
+        for sample in (ts + 2000, ts + 8700):
+            offsets = []
+            for rows in positions.values():
+                i = bisect_left(rows, (sample,))
+                if i >= len(rows):
+                    continue
+                if rows[i][0] == sample:
+                    p = rows[i][1]
+                elif not i or rows[i][0] - rows[i-1][0] > 2000:
+                    continue
+                else:
+                    t0, p0 = rows[i-1]
+                    t1, p1 = rows[i]
+                    f = (sample - t0) / (t1 - t0)
+                    p = {k: p0[k] + f*(p1[k]-p0[k]) for k in ('x','y')}
+                x, y = (p['x']-origin['x'])/100, (p['y']-origin['y'])/100
+                if 0 < dx*x + dy*y < 90:
+                    offsets.append(dx*y - dy*x)
+            if len(offsets) < 5:
+                break
+            side = 1 if median(offsets) > 0 else -1
+            if sum(side*v > 2 for v in offsets) < .60 * len(offsets):
+                break
+            sides.append(side)
+        if len(sides) != 2 or sides[0] == sides[1]:
+            continue
+        for i, safe_side in enumerate(sides):
+            launch = ts + i*7000
+            # Both wings start at their own outside edge. The reference frame
+            # shows seven adjoining crests, ~35 px apart laterally and ~16 px
+            # apart along travel on a ~480 px platform. These are estimates.
+            steps = [{'offsetYards': round(-safe_side * (HALF_CREST_COUNT-1-j) * HALF_CREST_PITCH, 2),
+                      'delayMs': j * HALF_CREST_DELAY_MS} for j in range(HALF_CREST_COUNT)]
+            waves.append({'kind': 'half', 'timeMs': launch-start, 'sourceSpellID': BOSS_CAUSTIC_WAVE_CAST_ID,
+                          'warningStartTimeMs': (warning if i == 0 else launch-1600)-start,
+                          'position': origin, 'sourceActorID': source[0], 'halfSide': -safe_side,
+                          'sequence': i+1, 'directions': [{'x': dx, 'y': dy}],
+                          'steps': steps, 'crestSpanYards': HALF_CREST_PITCH,
+                          'spanYards': round(HALF_CREST_COUNT * HALF_CREST_PITCH, 2),
+                          'initialYards': 11.8, 'widthYards': 2.4, 'speedYardsPerSecond': 10,
+                          'travelYards': 80, 'directionEvidence': 'raid-side-swap',
+                          'travelEvidence': 'visual-model'})
+    return waves
+
+
+def _edge_wave_error(w, direction, x, y, elapsed):
+    """Distance to the straight leading edge, measured in the lane's frame."""
+    ahead = x * direction['x'] + y * direction['y']
+    offset = y * direction['x'] - x * direction['y']
+    front = w['initialYards'] + w['speedYardsPerSecond'] * elapsed + w['widthYards'] / 2
+    return math.hypot(ahead - front, max(0, abs(offset) - w['spanYards'] / 2))
+
+
+def _replay_tail_waves(casts, start, impacts, other_waves):
+    """Mythic edge emitters. A hit is attributed to the boss in WCL.
+
+    Fit to the direct-hit front in yards (11.8 + 11.3 * elapsed seconds).
+    Only show a stronger crest when a nearby impact supports a single
+    candidate. Neither a visual overlap nor the absence of damage is a hit.
+    """
+    tails = []
+    for ts, warning, source, origin, a in _wave_casts(casts, 1298570):
+        directions = []
+        for degrees in (-40, -20, 0, 20, 40):
+            ang = math.radians(degrees) - a
+            directions.append({'x': math.cos(ang), 'y': math.sin(ang), 'offsetDegrees': degrees})
+        tails.append({'kind': 'tail', 'timeMs': ts-start, 'warningStartTimeMs': warning-start,
+                      'position': origin, 'sourceSpellID': 1298570, 'sourceActorID': source[0],
+                      'sourceInstance': source[1], 'directions': directions,
+                      'initialYards': EDGE_WAVE_ORIGIN, 'speedYardsPerSecond': EDGE_WAVE_SPEED, 'travelYards': 96,
+                      'widthYards': EDGE_WAVE_DEPTH, 'spanYards': EDGE_WAVE_SPAN,
+                      'directionEvidence': 'cast-facing-fan-estimate',
+                      'travelEvidence': 'visual-model'})
+    residuals = defaultdict(list)
+    for hit in impacts:
+        p = hit.get('position')
+        if not p:
+            continue
+        candidates = []
+        for i, w in enumerate(tails):
+            t = (hit['timeMs'] - w['timeMs']) / 1000
+            if not 0 <= t <= w['travelYards']/w['speedYardsPerSecond']:
+                continue
+            x, y = (p['x']-w['position']['x'])/100, (p['y']-w['position']['y'])/100
+            for j, d in enumerate(w['directions']):
+                error = _edge_wave_error(w, d, x, y, t)
+                if error > 5:
+                    continue
+                angle = math.atan2(y*d['x']-x*d['y'], x*d['x']+y*d['y'])
+                candidates.append((error, i, j, angle))
+        if not candidates:
+            continue
+        candidates.sort()
+        error, i, j, angle = candidates[0]
+        if error > 4 or (len(candidates) > 1 and candidates[1][0] < error + 1):
+            continue
+        if any(_near_other_wave(w, hit) for w in other_waves):
+            continue
+        residuals[i, j].append(math.degrees(angle))
+    # Allow small deviations within a candidate sector. Never widen a
+    # crest to cover nearby people or use this fit to score the same hits.
+    for (i, j), offsets in residuals.items():
+        lane = tails[i]['directions'][j]
+        shift = max(-5, min(5, median(offsets)))
+        direction = math.atan2(lane['y'], lane['x']) + math.radians(shift)
+        lane.update(x=math.cos(direction), y=math.sin(direction),
+                    correctionDegrees=round(shift, 2), nearbyHits=len(offsets))
+    return tails
+
+
+def _stationary_tail_traces(casts, start, impacts, tails, walls):
+    """Only reconstruct the permanent tail when a contact supports a ray.
+
+    After excluding likely edge and boss hits, the residual delays cluster
+    around 3s and 7s. WCL damage ownership does not prove the exact source.
+    """
+    heads = list(_wave_casts(casts, BOSS_CAUSTIC_WAVE_CAST_ID))
+    traces = []
+    for ts, _, source, point, a in _wave_casts(casts, BOSS_CAUSTIC_WAVE_EDGE_CAST_ID):
+        paired = [h for h in heads if abs(h[0] - ts) <= 150]
+        if len(paired) != 1:
+            continue
+        for delay in (3000, 7000):
+            launch = ts - start + delay
+            rays = []
+            for hit in impacts:
+                p = hit['position']
+                t = (hit['timeMs'] - launch) / 1000
+                if not p or not 0 < t < 8:
+                    continue
+                x, y = (p['x'] - point['x'])/100, (p['y'] - point['y'])/100
+                if abs(math.hypot(x, y) - EDGE_CONTACT_RADIUS - EDGE_WAVE_SPEED*t) > 3.95:
+                    continue
+                if x*math.cos(a)-y*math.sin(a) <= 0 or any(_near_other_wave(w, hit) for w in walls):
+                    continue
+                if any(_overlaps_edge(w, hit) for w in tails):
+                    continue
+                theta = math.atan2(y, x)
+                if not any(math.cos(theta-r) > math.cos(math.radians(9)) for r in rays):
+                    rays.append(theta)
+            if rays:
+                traces.append({'kind': 'rattle-impact', 'timeMs': launch, 'position': point,
+                               'sourceSpellID': BOSS_CAUSTIC_WAVE_EDGE_CAST_ID, 'sourceActorID': source[0],
+                               'sourceInstance': source[1], 'initialYards': EDGE_WAVE_ORIGIN,
+                               'widthYards': EDGE_WAVE_DEPTH, 'spanYards': EDGE_WAVE_SPAN,
+                               'directions': [{'x': math.cos(r), 'y': math.sin(r)} for r in rays],
+                               'travelYards': 90, 'speedYardsPerSecond': EDGE_WAVE_SPEED,
+                               'directionEvidence': 'inferred-from-contact', 'travelEvidence': 'visual-model'})
+    return traces
+
+
+def _overlaps_edge(w, hit):
+    t = (hit['timeMs']-w['timeMs']) / 1000
+    if not 0 <= t <= w['travelYards']/w['speedYardsPerSecond']:
+        return False
+    p, origin = hit['position'], w['position']
+    x, y = (p['x']-origin['x'])/100, (p['y']-origin['y'])/100
+    return any(_edge_wave_error(w, d, x, y, t) <= 4 for d in w['directions'])
+
+
+def _near_other_wave(w, hit):
+    """Exclude overlaps when highlighting the possible source of a hit."""
+    t = (hit['timeMs'] - w['timeMs']) / 1000
+    steps = w.get('steps') or []
+    last_delay = steps[-1]['delayMs']/1000 if steps else 0
+    if t < 0 or (t-last_delay)*w['speedYardsPerSecond'] > w['travelYards']:
+        return False
+    p = hit['position']
+    x, y = (p['x']-w['position']['x'])/100, (p['y']-w['position']['y'])/100
+    distance = w.get('initialYards', 0) + t*w['speedYardsPerSecond']
+    for d in w['directions']:
+        along, offset = x*d['x']+y*d['y'], y*d['x']-x*d['y']
+        if steps:
+            for step in steps:
+                moved = (t-step['delayMs']/1000)*w['speedYardsPerSecond']
+                if (0 <= moved <= w['travelYards']
+                        and abs(offset-step['offsetYards']) <= w['crestSpanYards']/2+1
+                        and abs(along-w['initialYards']-moved) <= 5):
+                    return True
+            continue
+        if abs(along-distance) > 5:
+            continue
+        if w['kind'] == 'frontal':
+            return (abs(offset) <= w['spanYards']/2+2
+                    and abs(offset-w['gapCenterYards']) >= w['gapWidthYards']/2-1)
+        if abs(offset) < 5:
+            return True
+    return False
+
+
+def _wave_impacts(raw, players, start):
+    impacts = {}
+    for e in raw.get('damage') or []:
+        pid = e.get('targetID')
+        if (pid not in players or ability_id(e) != WAVE_ID or e.get('tick')
+                or event_type(e) != 'damage' or e.get('fake')):
+            continue
+        ts = int(e['timestamp'])-start
+        point = actor_position(e, 'target')
+        if point or (ts, pid) not in impacts:
+            impacts[ts, pid] = {'timeMs': ts, 'playerID': pid, 'position': point}
+    return [impacts[k] for k in sorted(impacts)]
+
+
+def _mythic_wave_replay(casts, positions, start, contacts, impacts, other_waves):
+    walls = _replay_half_waves(casts, positions, start)
+    walls += _replay_frontal_waves(casts, positions, start, contacts)
+    tails = _replay_tail_waves(casts, start, impacts, other_waves + walls)
+    traces = _stationary_tail_traces(casts, start, impacts, tails, walls)
+    return sorted(walls + tails + traces, key=lambda w: w['timeMs'])
+
+
 def _replay_projectiles(fight, players, raw, auras):
     """Observed emitters and tank ticks; travel is a visual model."""
     start = int(fight['startTime'])
@@ -2777,18 +3090,16 @@ def _replay_projectiles(fight, players, raw, auras):
         row = rows[i-1] if i else None
         return row[1] if row and ts-row[0] <= gap else None
     waves, tethers = [], []
-    def wave(ts, pid, p, directions, kind):
+    def wave(ts, pid, p, directions, kind, **geometry):
         if p:
             waves.append({'timeMs': ts-start, 'playerID': pid, 'position': p, 'kind': kind,
                 'directions': directions, 'widthYards': REPLAY_WAVE_WIDTH_YARDS,
                 'speedYardsPerSecond': REPLAY_WAVE_SPEED_YARDS_PER_SECOND,
-                'travelYards': REPLAY_WAVE_TRAVEL_YARDS, 'travelEvidence': 'visual-model'})
-    # A Boss arm wave is one diagonal front between two synchronized casts:
-    # Ula'tek (1319282) and the paired Gore Rattle (1311807). The front moves
-    # in Ula'tek's observed facing direction. Later 1298570 casts do not prove
-    # independent fronts and must not be replayed from their edge positions.
+                'travelYards': REPLAY_WAVE_TRAVEL_YARDS, 'travelEvidence': 'visual-model', **geometry})
+    # Preserve legacy non-Mythic data for older report consumers.
+    mythic = int(fight.get('difficulty') or 0) == 5
     casts = raw.get('casts') or []
-    for cast in casts:
+    for cast in ([] if mythic else casts):
         if event_type(cast) != 'cast' or ability_id(cast) != BOSS_CAUSTIC_WAVE_CAST_ID:
             continue
         origin = actor_position(cast, 'source')
@@ -2893,9 +3204,25 @@ def _replay_projectiles(fight, players, raw, auras):
             dx, dy = target['x']-source['x'], target['y']-source['y']
             length = math.hypot(dx, dy)
             if length:
-                wave(ts,pid,p,[{'x':-dy/length,'y':dx/length},
-                              {'x':dy/length,'y':-dx/length}],'tank-incubation')
-    return {'waves':waves,'tankTethers':tethers}
+                # Launch from the interception point each tick. Both normals
+                # lean back towards the emitter, independent of tank facing.
+                ux, uy = dx/length, dy/length
+                angle = math.radians(INCUBATION_BACK_ANGLE if mythic else 0)
+                back, lateral = math.sin(angle), math.cos(angle)
+                rays = [{'x': -ux*back - side*uy*lateral, 'y': -uy*back + side*ux*lateral}
+                        for side in (1, -1)]
+                geometry = dict(spanYards=EDGE_WAVE_SPAN, widthYards=EDGE_WAVE_DEPTH,
+                                speedYardsPerSecond=12, backAngleDegrees=INCUBATION_BACK_ANGLE,
+                                directionEvidence='tether-axis-estimate') if mythic else {}
+                wave(ts, pid, p, rays, 'tank-incubation', **geometry)
+    impacts = _wave_impacts(raw, players, start)
+    if mythic:
+        contacts = {(e['playerID'], start+e['timeMs']) for e in impacts}
+        contacts.update((e['targetID'], int(e['timestamp'])) for e in raw.get('debuffs') or []
+                        if ability_id(e) == WAVE_ID and event_type(e) in {'applydebuff', 'applydebuffstack', 'refreshdebuff'}
+                        and e.get('targetID') in players)
+        waves += _mythic_wave_replay(casts, positions, start, contacts, impacts, waves)
+    return {'waves': waves, 'waveImpacts': impacts, 'tankTethers': tethers}
 
 
 def _replay_warden_health(fight, raw):
@@ -2990,7 +3317,8 @@ def _replay_feedback(fight, players, raw, tether_review=None):
             if ability_id(e) == WAVE_ID and event_type(e) in {'applydebuff', 'applydebuffstack', 'refreshdebuff'}
             and e.get('targetID') in players}
     hits.update((int(e['timestamp'])-start, e.get('targetID')) for e in raw.get('damage') or []
-                if ability_id(e) in {WAVE_ID, 1286885, 1298369, 1301122, RATTLER_SLAM_ID,
+                if not (ability_id(e) == WAVE_ID and e.get('tick'))
+                and ability_id(e) in {WAVE_ID, 1286885, 1298369, 1301122, RATTLER_SLAM_ID,
                                      PETRIFYING_SPINE_ID} and e.get('targetID') in players and _amount(e) > 0)
     changes = [{'timeMs': 0, 'label': '战斗开始', 'kind': 'start'}]
     changes += [{'timeMs': int(e['timestamp'])-start, 'label': '场地破裂', 'kind': 'shatter'}

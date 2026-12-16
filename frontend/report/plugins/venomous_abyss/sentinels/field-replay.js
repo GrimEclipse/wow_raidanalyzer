@@ -40,6 +40,10 @@
     const wb=workbench.mount(host,{key:'sentinels-field',title:'陵寝哨兵 场地推演',combatReplay:replay,
       durationMs,events:marks,note:'橙圈为 5 码示意；双橙圈接触可安全解除，碰到无毒玩家会击飞两人。不稳定瘴气的 5 码预兆在读条前出现并跟随随后被点名的玩家；读条前目标由后续 debuff 回推。附着幽暗结束时放置半径 5 码的红水；血毒注射消失时每层增加 5 码半径。红水落地后逐渐扩散，并限制在可站立的场地板块内，120 秒后消失；重叠区域保持同一颜色。螺旋毒素只在撞错后超过 4 层且 buff 仍存在时显示 2 码个人圈；超过 99 层显示 ∞，爆炸范围为 5 × 已记录层数码。长矛原地蓄势 4 秒后迅速射向 Boss。'},
       {video:true,handlesPlayers:true,project:p=>{const q=screen(p);return q&&{x:q.x/arena.width*100,y:q.y/arena.height*100};},
+      bossPosition(b,t){
+        const q=screen(position(b.actorID,t));
+        return q&&{x:q.x/arena.width*100,y:(q.y-18)/arena.height*100,anchorY:q.y/arena.height*100};
+      },
       renderMap(_selected,_filtered,t){
         const circles=(field.protovenom||[]).filter(a=>a.startTimeMs<=t&&t<a.endTimeMs).map(a=>{
           const q=screen(position(a.playerID,t));if(!q)return '';
@@ -75,7 +79,7 @@
           const unit=unitsByKey.get(s.key),life=unit?workbench.lifeState(unit,t):{opacity:1,positionTime:t};
           const q=screen(unit&&workbench.trackPosition(unit,life.positionTime,replay.interpolateMaxGapMs)||s.position);
           if(!q)return '';
-          return `<g data-key="slime:${s.key}" data-effect="venom-coagulation" opacity="${life.opacity}"><title>软泥 · 首次可见 ${Math.floor(s.startTimeMs/1000)} 秒 · 8 码内 ${workbench.escape(s.nearbyPlayers.map(p=>p.player).join('、')||'无人')}</title><circle cx="${q.x}" cy="${q.y}" r="25" fill="#132b1a" fill-opacity=".72" stroke="#96e56e" stroke-width="3"/><image href="/assets/raids/venomous_abyss/02-sentinels-slime.png" x="${q.x-22}" y="${q.y-22}" width="44" height="44"/></g>`;
+          return `<g data-key="slime:${s.key}" data-enemy-marker style="transform-origin:${q.x}px ${q.y}px" data-effect="venom-coagulation" opacity="${life.opacity}"><title>软泥，首次可见 ${Math.floor(s.startTimeMs/1000)} 秒，8 码内 ${workbench.escape(s.nearbyPlayers.map(p=>p.player).join('、')||'无人')}</title><circle cx="${q.x}" cy="${q.y}" r="25" fill="#132b1a" fill-opacity=".72" stroke="#96e56e" stroke-width="3"/><image href="/assets/raids/venomous_abyss/02-sentinels-slime.png" x="${q.x-22}" y="${q.y-22}" width="44" height="44"/></g>`;
         }).join('');
         const clears=(field.safeClears||[]).filter(a=>t>=a.timeMs&&t<a.timeMs+650).map((a,i)=>{
           const q=screen(a.position);if(!q)return '';const f=(t-a.timeMs)/650;
@@ -97,7 +101,7 @@
           const life=workbench.lifeState(b,t),q=screen(position(b.actorID,life.positionTime));
           if(!q||!life.opacity)return '';
           const breath=b.gameID===258557,portrait=breath?'/assets/raids/venomous_abyss/02-sentinels-breath.png':'/assets/raids/venomous_abyss/02-sentinels-blood.png';
-          return `<g data-key="boss:${b.actorID}" opacity="${life.opacity}"><title>${breath?'乌拉特克之息':'乌拉特克之血'}</title><circle cx="${q.x}" cy="${q.y}" r="28" fill="#141825" stroke="${breath?'#9cf681':'#ff8a92'}" stroke-width="4"/><image href="${portrait}" x="${q.x-25}" y="${q.y-25}" width="50" height="50"/><circle cx="${q.x}" cy="${q.y}" r="28" fill="none" stroke="${breath?'#9cf681':'#ff8a92'}" stroke-width="4"/>${workbench.castBar(b,t,{x:q.x,y:q.y-18},116)}</g>`;
+          return `<g data-key="boss:${b.actorID}" data-enemy-marker style="transform-origin:${q.x}px ${q.y}px" opacity="${life.opacity}"><title>${breath?'乌拉特克之息':'乌拉特克之血'}</title><circle cx="${q.x}" cy="${q.y}" r="28" fill="#141825" stroke="${breath?'#9cf681':'#ff8a92'}" stroke-width="4"/><image href="${portrait}" x="${q.x-25}" y="${q.y-25}" width="50" height="50"/><circle cx="${q.x}" cy="${q.y}" r="28" fill="none" stroke="${breath?'#9cf681':'#ff8a92'}" stroke-width="4"/></g>`;
         }).join('');
         const impacts=hits.filter(e=>t>=e.timeMs&&t<e.timeMs+650).map((e,i)=>{
           const q=screen(e.position||position(e.playerID,e.timeMs));if(!q)return '';
